@@ -1,0 +1,31 @@
+% orbit simulate --scenario scenarios/orbit_earth_mars.json
+% Request 20. Scale: 15 pt/hour. Static DTN waits 35662.675379 s
+% in total. The two relay routes each take 3131.539118 s.
+\setlength{\unitlength}{1pt}
+\definecolor{nnflight}{HTML}{164B70}
+\definecolor{nnwait}{HTML}{E6B566}
+\sffamily\footnotesize
+\begin{picture}(232,113)
+  \put(0,104){\color{nnwait}\rule{10pt}{6pt}}
+  \put(13,104){Waiting}
+  \put(67,104){\color{nnflight}\rule{10pt}{6pt}}
+  \put(80,104){Transmission and propagation}
+  \multiput(0,11)(15,0){12}{\line(0,1){3}}
+  \put(0,14){\line(1,0){165}}
+  \newcommand{\nntick}[2]{\put(#1,5){\makebox(0,0){#2}}}
+  \nntick{0}{0}\nntick{30}{2}\nntick{60}{4}
+  \nntick{90}{6}\nntick{120}{8}\nntick{150}{10}
+  \put(181,2){Hours}
+  \put(0,88){Static DTN}
+  \put(0,77){\color{nnwait}\rule{148.594pt}{8pt}}
+  \put(148.594,77){\color{nnflight}\rule{10.039pt}{8pt}}
+  \put(181,78){10.58 h}
+  \put(0,68){Direct Live}
+  \put(0,57){\color{nnflight}\rule{13.048pt}{8pt}}
+  \put(181,58){52.2 min}
+  \put(0,48){Contact Routing}
+  \put(0,37){\color{nnflight}\rule{13.048pt}{8pt}}
+  \put(181,38){52.2 min}
+  \put(0,25){Cache + Contact Routing}
+  \put(181,25){1 ms}
+\end{picture}

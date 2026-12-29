@@ -1,0 +1,33 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "lab/pilot.py",
+    "--physical"
+  ],
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "cpu": "Apple M4 Pro",
+  "python": "3.13.5",
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "inputs": {
+    "Cargo.toml": "6724a6ed8b1742c6838816f56ec21aa50b26216d320fccacfe07d684de052c8e",
+    "Cargo.lock": "addb739840b6190c1a63536b8ce98f29213b5ebcdbf1f706557ed92b1b3f123c",
+    "src/lib.rs": "4f8cd72e6e0e58d5ac0b8ad1e820ac16f3b419cb365ddfe3cb7ec94f0806fee2",
+    "src/bin/gate.rs": "fab052fb09c062d0e44a304e05fca210c7754f381fbfdd67d1925da89a6b4dbc",
+    "lab/pilot.py": "e3260306115acc6f4e8e7003dfff252805dd9e457bc372f0c308369668cd3b1a",
+    "lab/record.py": "8e166f0ff3df313bd2fb73adf44daad5b5a2e4ffab359ac0da943a333c19c742",
+    "requirements.txt": "de6ce4ccd923478863865211eee45ce44450acf7e3e2a4ea9826279005537c6c"
+  },
+  "utc": "2026-12-23T06:45:06Z",
+  "units": "SI s, bytes, bit/s, J unless suffixed; RSS bytes",
+  "seed": null,
+  "data": {
+    "light_us": 182000000,
+    "rate_bps": 100000000,
+    "firefox": "146.0.1",
+    "outcome": "Page.goto: Timeout 75000ms exceeded.",
+    "seconds": 75.0045829169685,
+    "completed": false
+  },
+  "elapsed_s": 77.82355699990876,
+  "max_child_rss": 455819264
+}

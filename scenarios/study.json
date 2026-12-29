@@ -1,0 +1,13 @@
+{
+ "patience_s":3600,"tasks":600,"interval_s":120,"light_s":360,"up_bps":64000,"down_bps":512000,
+ "cache_bytes":4194304,"queue_bytes":8388608,"energy_j":3000,"joules_byte":0.00001,
+ "ttl_s":14400,"version_s":10800,"local_ms":25,"packet":1200,"loss_ppm":50,
+ "training_s":7200,"regions":["Mars","Station"],"users":8,"seeds":[101,102,103,104,105,106,107,108,109,110],
+ "policies":["local","direct","durable","cache","predict","popular","near","no_delta","no_index","no_dedup","no_refresh","no_adapt"],
+ "cases":{
+ "nominal":{},"browser":{"patience_s":30},"close":{"light_s":182},"cold":{"training_s":0},"shift":{"shift":true},"outage":{"blackout":[18000,46800]},
+ "relay":{"blackout":[10000,70000],"light_s":700},"asymmetric":{"up_bps":4096,"down_bps":32768,"weather":true},
+ "short":{"ttl_s":600},"tail":{"uniform":true},"tight":{"cache_bytes":524288,"energy_j":500},
+ "rare":{"loss_ppm":1000,"blackout":[48000,49000]},"external":{"external":true}
+ }
+}

@@ -1,0 +1,3 @@
+# Demand weights
+
+The external case samples 64 synthetic objects with probability proportional to the view counts at ranks 4-67 in the Wikimedia Analytics English Wikipedia all-access top-pageviews response for 1 January 2025 ([API documentation](https://wikimedia.org/api/rest_v1/)). The JSON array contains only those aggregate counts in order. Raw response SHA-256 was 71855503817fdfef4fd875a1f81047d66136bb1425ea2743b20c5a66d34c6845. The first three rows included the main page, search and featured pictures. This is a popularity sensitivity test, with synthetic order, sizes and task types. It contains neither article text nor individual sessions. All other workload inputs are synthetic.

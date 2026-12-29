@@ -1,0 +1,163 @@
+\section{Empirical Evaluation}
+\label{sec:eval}
+
+\subsection{Experimental Methodology and Run Provenance}
+\label{sec:eval-prov}
+
+I count tasks and compare runs as described in \code{docs/design-and-evaluation.md}:
+\begin{enumerate}
+  \item Every scheduled authorized task is counted exactly once from start time. Dropped, abandoned, conflicted, expired, or pending tasks receive infinite latency ($W_i = +\infty$).
+  \item Negative access-control and security probes run in dedicated harnesses (\code{lab/demo.py}, \code{lab/federation.py}, \code{lab/carriage.py}, and \code{lab/vectors.py}).
+  \item I paired policies on seeds 101--110. Some regression tests also use these seeds. Ten scenarios reuse the same demand under different conditions. The shift, uniform and Wikipedia scenarios change the object sequence. In the flow comparison, each seed generates 600 tasks in each of two regions, giving 12,000 tasks per scenario and policy. The nominal \code{study} delay is 360\,s each way for both regions. The close and relay scenarios use 182\,s and 700\,s respectively. In the three-region \code{trunk} run, the delays are 360\,s for Mars, 180\,s for Station and 2\,s for Luna.
+  \item For each seed, I average the two regional results for each policy and take the difference between policies. I report 95\% Student-$t$ intervals over the ten paired differences ($df = 9$, $t_{0.975,9} = 2.262$).
+  \item I flag relative errors above 5\% in orbital positions and differences above five percentage points in aggregate completion rates.
+\end{enumerate}
+
+Table~\ref{tab:provenance} lists the result manifests included in this report. \nnActiveProvenanceSentence{} The Horizons comparison and censored browser probe are retained as historical reference runs. The JSON manifests record commands, inputs, and host details. Timings describe individual runs on one host. The 95\% intervals describe variation across paired simulated workloads. Each interval applies to one comparison without a multiple-comparison adjustment. They do not measure variation across machines or users.
+
+\begin{table}[htbp]
+\centering
+\caption{Run manifests under \code{results/}. The regional profile binds all three raw streams to their SHA-256 digests.}
+\label{tab:provenance}
+\small
+\begin{tabular}{ll}
+\toprule
+Manifest & Role \\
+\midrule
+\nnManifestRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{generated/evaluation.tex}
+
+\subsection{Privacy, Revocation, and Completion Under Interruption}
+\label{sec:eval-privacy}
+
+Firefox passed \nndemoCount{} of \nndemoTotal{} checks (\code{demo.json}). The archive delivery test passed \nncarriageCount{} of \nncarriageTotal{} scenarios in \nncarriageWall\,s, with peak child process memory of \nncarriageRssMB\,MB (\code{carriage.json}).
+
+The browser test uses three gateways and a collection of linked pages and media. The demo starts with sample pages in a separate local vault. To test delivery, I left \code{/docs/orbital-relay} out of that vault. Three \code{carriage} processes send the page from Earth through a relay to Mars over mutually authenticated TLS~1.3 with pinned certificates.
+
+Mars starts with an empty store, so Firefox receives \code{404}. Earth signs version~\nnliveVersion{} and sends it to Mars with \nnliveHopBytes\,B of signed payload per hop. Once the copy arrives, Firefox can open and search it offline. The browser proxy transfers no bytes for these reads. The console reports the earlier delivery traffic separately.
+
+When Earth revokes the page during an outage, the relay reports \nnliveRevQueueBytes\,B of queue occupancy. Mars can still serve the copy until its grant expires or the withdrawal arrives. After reconnection, the relay forwards the withdrawal and Firefox receives \code{410 Revoked}. The two deliveries total \nnliveTotalBytes\,B across both hops. I count serialized payloads from receiver records, excluding framing and TLS overhead.
+
+The archive uses a separate trusted hostname. Table~\ref{tab:privacy-tests} reports the observed decisions. A marker scan can expose an accidental copy in the tested artifacts. It cannot exclude disclosure through process memory, network timing, a compromised endpoint or an uninspected OS log.
+
+\begin{table*}[t]
+\centering
+\caption{Measured privacy, authority, revocation, clock, and signed-carriage checks in \code{results/demo.json} (\nndemoCount/\nndemoTotal\ checks) and \code{results/carriage.json} (\nncarriageCount/\nncarriageTotal\ scenarios, \nncarriageWall\,s).}
+\label{tab:privacy-tests}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}L{2.9cm}L{2.4cm}Y@{}}
+\toprule
+\textbf{Security / Semantic Test} & \textbf{Artifact} & \textbf{Measured Result and Enforced Code} \\
+\midrule
+3-hop cold/warm and media & \code{demo.json} & Cold \nncoldTime\,ms (\nncoldBytes\,B) through Mars, relay and Earth. Firefox served the cached page locally (\nnwarmTime\,ms rounded to the nearest millisecond, zero link bytes). Both media resources rendered. \\
+Optional client prediction & \code{demo.json} & With prediction off, the unvisited link failed offline. With prediction on, Firefox prefetched \nnprefetchOnUrls\ links (\nnprefetchOnBytes\,B) and served the link offline with zero additional link bytes. \\
+Authorized labeled archive & \code{demo.json} & Preloaded archive doc and \nnarchiveSearchHits\ local search hits served in 0 link bytes with explicit preloaded-archive publisher banner (version 1). \\
+Live 3-process browser carriage & \code{demo.json} & Separate Mars \code{carriage} store starts empty (\code{404}), receives Ed25519 v\nnliveVersion\ via \code{earth -> relay -> mars} mTLS (\nnliveHopBytes\,B/hop), serves and searches offline at 0 browser proxy bytes, queues \nnliveRevQueueBytes\,B revocation on partitioned Relay while Mars keeps serving, and returns \code{410} on heal (\nnliveTotalBytes\,B total); unlisted audience returns \code{acl\_serve\_denied}. \\
+Private marker isolation & \code{demo.json} & Private principal and no-store nonce rejected, \code{/online-only-telemetry} rejected (\code{online\_only\_not\_storable}), 0 markers in shared artifacts or archive search, second browser profile blocked offline. \\
+Four-verb ACL separation & \code{demo.json}, \code{carriage.json} & Independent denials verified for \code{reach} (\code{acl\_reach\_denied}), \code{store} (\code{acl\_store\_denied}), \code{serve} (\code{acl\_serve\_denied} on stored item), and \code{forward} (\code{acl\_forward\_denied} at both origin and relay). \\
+Publisher origin \& signature & \code{demo.json}, \code{carriage.json} & A key outside its scope and a modified signature both failed verification. The relay rejected an unsigned payload before persistence and retained zero items. \\
+\code{Vary} header enforcement & \code{demo.json} & \code{Vary: X-Theme} matched variants served (\code{dark}/\code{light}), mismatched header returns \code{vary\_mismatch}, 0 Vary leaks in archive search. \\
+Clock uncertainty \& 304 cap & \code{demo.json} & Clock overlap blocks access. A matching 304 preserved the signed expiry. A second 304 with the same ETag and a zero freshness lifetime evicted the item. \\
+Pre-expiry revocation \& HTTP 410 & \code{demo.json}, \code{carriage.json} & Signed revocation invalidates live archive copy before expiry (\code{status = revoked}, HTTP 410). During relay partition, queued revocation drains on heal (\code{superseded\_safety\_notice}), the retracted pending path reports \code{revoked} (its bundle was never ingested on Mars), replacement v\nncarriageMaxVer\ hits. \\
+Restart-durable replay watermarks & \code{demo.json}, \code{carriage.json} & After restart, per-path versions block a stale bundle and persistent replay records block a repeated revocation under fresh federation IDs (\nncarriageStaleRej\ policy rejections). Duplicate federation ID returns \code{duplicate\_replay}. \\
+Write reconciliation & \code{demo.json} & Status lookup after a lost reply confirmed one ID (\nnactionCommits\ commit). A reused ID with changed content returned 409. A wrong receipt, HTTP 503 and unknown status stayed uncertain. Reconciliation issued zero writes. \\
+TLS hostname \& peer pinning & \code{demo.json}, \code{carriage.json} & Wrong browser hostname fails with \code{SSL\_ERROR\_BAD\_CERT\_DOMAIN}. Untrusted mTLS peer rejected at Mars (\code{mars\_tls\_rejected\_count = \nncarriageMarsTlsRej}). \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Decentralized Mutual-TLS Federation Evaluation}
+\label{sec:eval-fed}
+
+The \nnfedCount/\nnfedTotal\ scenarios in \code{federation.json} passed in \nnfedWall\ seconds. With Earth offline, newly provisioned Mars and orbital station peers exchanged weather and contact data in both directions under distinct route permissions. An unlisted route failed, operator limits intersected, and overlapping pins permitted a credential transition before retirement of the previous leaf. Expired items and withdrawn routes became unavailable. Bounded queues survived restart. All \nnfedMalformedCount\ malformed, oversize, and replayed frame vectors failed while keeping the daemon healthy. The tests distinguish connection failure, pin rejection and route denial.
+
+\begin{table}[t]
+\centering
+\caption{Delivered ordered pairs between five survivors before and after removal of the highest-degree operator. Each pair was probed with a new publication.}
+\label{tab:loss}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Route & Before & After & Phys.\ loss & Policy loss \\
+\midrule
+\nnRoutes
+\bottomrule
+\end{tabular}
+\end{table}
+
+The removed operator was the only neighbor of one spur. The four remaining connected nodes could still exchange mesh traffic. On the second route the surviving operator refused transit across a bridge. This explains the additional loss in Table~\ref{tab:loss}. Both results depend on the chosen topology. No project-operated directory or Earth authorization participated in recovery.
+
+\paragraph{Matched peer execution.}
+In \code{replay.json}, two real TLS peers matched the virtual state at all \nnreplayBarriers\ barriers covering partition, expiry, healing, withdrawal, restart and a restricted-route probe. The checks compared sender queue depth, item status, readable payloads and protocol rejection codes. The experiment uses identical validators and storage transitions. It compares logical outcomes, while the loopback clock also pays for sockets and disk operations. The packet experiment separately accounts for transmitted, dropped and received units.
+
+\subsection{Redundant Relay Failover and Voluntary Local Access}
+\label{sec:eval-failover}
+
+I configured the Mars gateway with two approved relays to Earth, \code{alpha} and \code{beta}. The Firefox test in \code{lab/failover.py} took \nnfailoverWall\,s. The measurements are in \code{results/failover.json}.
+An initial cold read completed through \code{alpha} in \nnfailoverPrimaryMs\,ms (\nnfailoverPrimaryBytes\,B metered on \code{alpha}, 0\,B on \code{beta}).
+After Earth recorded a \code{POST} write, \code{alpha} was killed before returning the HTTP response; the test page classified the outcome as \code{uncertain}, the origin recorded exactly \nnfailoverWrites\ write, and \code{beta} received zero bytes (no speculative tunnel replay).
+The next read automatically opened a new tunnel through \code{beta} in \nnfailoverSwitchMs\,ms (\nnfailoverBackupBytes\,B).
+When \code{alpha} restarted with an empty route allowlist, its live \code{403} policy refusal stopped the request without falling back to \code{beta}; restoring \code{alpha}'s route reselected the primary relay in \nnfailoverRecoverMs\,ms.
+Disabling all relays or withdrawing the local route blocked traffic cleanly.
+In a separate isolated Firefox profile with zero proxy configuration or Nearnet daemons running, Firefox loaded the local HTTPS test site successfully.
+
+\subsection{Shared-Link Contention up to Two Billion Represented Users}
+\label{sec:eval-trunk}
+
+What happens when regions compete for the same link? I ran \nntrunkRuns\ simulations across 11 cases and five seeds (101--105). The largest cases represent two billion users through regional demand counts, starting from one task per user before demand multipliers. The runs took \nntrunkWall\,s on the test host, with \nntrunkRssMB\,MB peak memory. All \nntrunkChecksTotal\ checks passed, including repeatability, conservation and a lower bound on end-to-end latency.
+
+At 64 to 1,024 users I could also simulate each task individually. Both engines started the same total number of tasks in all \nntrunkOverlapPairs\ paired runs. Individual arrival times can differ. The mean absolute difference in completion rates was \nntrunkOverlapMae\pp\ overall and \nntrunkOverlapOneSecMae\pp\ at one second. The mean absolute difference in wire traffic was \nntrunkOverlapBytesMae\%. Across all \nntrunkOverlapPairs\ pairs, the largest gap occurred at 64 users (\nntrunkOverlapMaxComp\pp\ for overall completion and \nntrunkOverlapMaxOneHour\pp\ within one hour). At 1,024 users the largest completion gap was \nntrunkOverlapMaxThousand\pp. The cohort model groups arrivals in five-second intervals. It uses the cache state at the start of each interval, so it can miss a fill before the midpoint. Each group advances at the midpoint of its arrival span. This can advance late messages early and delay early messages. The end-to-end latency check cannot establish the ordering of individual legs.
+
+\begin{table*}[t]
+\centering
+\caption{Two-billion-user shared-FIFO trunk contention versus matched independent regional capacity (\code{results/trunk.json}, 5-seed means). Completion, $\Delta$, and $\le 1$\,s are percentages or percentage points; $J$ is Jain's completion fairness index across regions.}
+\label{tab:trunk}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Case & Policy & Shared (\%) & Indep.\ (\%) & $\Delta$ (pp) & Shared $\le 1$\,s (\%) & Shared $J$ \\
+\midrule
+\nnTrunkRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+For each seed, Table~\ref{tab:trunk} pools starts across regions before calculating completion rates. I then average the five rates. These figures can hide the cost to a quieter neighbor. When demand surges on Mars, sharing the link lowers Station's completion rate by \nntrunkAsymStationDelta\pp\ under direct forwarding. When the peaks occur at different times, each region can use spare capacity from the other. Sharing then raises overall completion by \nntrunkStaggeredDelta\pp.
+
+With balanced traffic, mirrors raise one-second completion by \nntrunkBalancedOneSecGain\pp\ and overall completion by \nntrunkBalancedCompGain\pp. They reduce wire traffic by \nntrunkBalancedByteSave\%. A mirror also protects some requests when a neighboring region forwards everything. In the mixed case, Station still finishes \nntrunkMixedStationOneSec\% of starts within one second.
+
+Distance matters when energy runs out. Under direct forwarding, Luna's two-second link allows \nntrunkTriLunaDirect\% of tasks to finish, compared with \nntrunkTriMarsDirect\% on Mars's 360-second link. With mirrors, all three regions reach \nntrunkTriNearAll\%.
+
+The catalog stays fixed at 64 objects (15\,MiB) even at two billion users. Each region holds 4\,MiB. Copies remain fresh for four hours. Refresh rounds start during one hour of training and continue through two hours of demand. At the end of demand, existing transfers drain without starting another round. In the balanced case the mirrors send just \nntrunkBalancedBgMB\,MB in the background out of \nntrunkBalancedTotalTB\,TB overall. Larger catalogs and more frequent changes would make copies more expensive to maintain.
+
+\subsection{Ephemeris Accuracy and Routing Checks}
+\label{sec:eval-ephem}
+
+I used the osculating elements and Keplerian gravitational parameter that JPL Horizons supplied for each orbit at 1 January 2026, 00:00 TDB~\citep{giorgini1996horizons}. The source headers identify DE441 for Earth, the Moon and the Sun, and mar099 for Mars. Table~\ref{tab:horizons} includes 21 reference positions and seven Earth--Mars differences derived from them.
+
+Over \nngeoEarthMarsDays{} days, the largest sampled Earth--Mars range error was \nngeoEarthMarsDistErr\% and the largest position error was \nngeoEarthMarsPosErr\%. The lunar position error peaked at \nngeoMoonPosErr\% on day \nngeoMoonPeakDay{} and was \nngeoMoonEndPosErr\% on day \nngeoMoonDays{}. The lunar range error peaked at \nngeoMoonMaxDistErr\%. Light time alone is a weak validation of a horizon crossing or occultation prediction. Near a boundary, an angular error can change the existence of a route.
+
+\begin{table*}[t]
+\centering
+\caption{Horizons comparisons from \code{geometry.json}. Errors are maximum relative percentages. The last sampled light times are in seconds, reference first. Flags count vector errors above 5\%.}
+\label{tab:horizons}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Target & Days & $n$ & Position & Range & End light times & Flags \\
+\midrule
+\nnGeometry
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The executable \code{orbit verify} checks constant separation and back-to-back finite-rate serialization within one microsecond. Earliest arrivals agreed with exhaustive enumeration for 240 queries on 60 small graphs. This finite comparison cannot establish optimal scheduling under shared capacity, future failures or strategic reservation.

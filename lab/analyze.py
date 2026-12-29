@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Reproducible, memory-efficient analysis and artifact generator for Nearnet.
+
+CLI shim delegating to the modular ``lab/analysis`` package.
+"""
+
+from __future__ import annotations
+
+from analysis import (
+    ABLATION_POLICIES,
+    CASE_LABELS,
+    CASE_ORDER,
+    COLORS,
+    CORE_POLICIES,
+    GROUP_ORDER,
+    MASK64,
+    POLICY_LABELS,
+    POLICY_ORDER,
+    REPO_ROOT,
+    T_CRIT_95,
+    TRACKED_INPUTS,
+    analyze_raw,
+    compute_oracle,
+    emp_quantile_inf,
+    extract_cell_summary,
+    fmt_be,
+    fmt_ci,
+    fmt_lat,
+    generate_tasks,
+    knapsack_dp,
+    knapsack_exhaustive,
+    main,
+    make_cdf_grid,
+    mix64,
+    obj_size,
+    paired_t_ci,
+    render_all,
+    render_csvs,
+    render_evaluation_tex,
+    render_figures,
+    run_check,
+    run_default,
+    save_pdf,
+    sha256_file,
+    tex_escape,
+    write_csv,
+)
+
+__all__ = [
+    "ABLATION_POLICIES",
+    "CASE_LABELS",
+    "CASE_ORDER",
+    "COLORS",
+    "CORE_POLICIES",
+    "GROUP_ORDER",
+    "MASK64",
+    "POLICY_LABELS",
+    "POLICY_ORDER",
+    "REPO_ROOT",
+    "T_CRIT_95",
+    "TRACKED_INPUTS",
+    "analyze_raw",
+    "compute_oracle",
+    "emp_quantile_inf",
+    "extract_cell_summary",
+    "fmt_be",
+    "fmt_ci",
+    "fmt_lat",
+    "generate_tasks",
+    "knapsack_dp",
+    "knapsack_exhaustive",
+    "main",
+    "make_cdf_grid",
+    "mix64",
+    "obj_size",
+    "paired_t_ci",
+    "render_all",
+    "render_csvs",
+    "render_evaluation_tex",
+    "render_figures",
+    "run_check",
+    "run_default",
+    "save_pdf",
+    "sha256_file",
+    "tex_escape",
+    "write_csv",
+]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

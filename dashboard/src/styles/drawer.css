@@ -1,0 +1,137 @@
+/* Offcanvas Editor Drawer */
+.nn-drawer {
+  background-color: var(--nn-surface);
+  color: var(--nn-ink);
+  width: min(440px, 95vw) !important;
+  border-left: 1px solid var(--nn-rule-strong);
+}
+
+.nn-drawer-header {
+  border-bottom: 1px solid var(--nn-rule);
+  padding: 1rem 1.2rem;
+}
+
+.nn-drawer-title {
+  font-family: var(--nn-font-sans);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nn-drawer-sub {
+  font-size: 0.76rem;
+  color: var(--nn-ink-muted);
+}
+
+.nn-drawer-body {
+  padding: 1rem 1.2rem 1.5rem;
+}
+
+.nn-drawer-io {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.nn-drawer .form-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--nn-ink-muted);
+  margin-bottom: 0.2rem;
+}
+
+.nn-drawer .form-control,
+.nn-drawer .form-select {
+  background-color: #fff;
+  border-color: var(--nn-rule-strong);
+  color: var(--nn-ink);
+  font-size: 0.84rem;
+  min-height: 36px;
+}
+
+.nn-drawer .form-control:focus,
+.nn-drawer .form-select:focus {
+  border-color: var(--nn-rust);
+  box-shadow: 0 0 0 0.16rem rgba(188, 63, 26, 0.16);
+}
+
+.nn-edit-log {
+  border: 1px solid var(--nn-rule);
+  border-radius: 6px;
+  background-color: var(--nn-paper);
+  padding: 0.55rem 0.7rem;
+  font-family: var(--nn-font-mono);
+  font-size: 0.74rem;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.nn-edit-entry {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--nn-rule);
+}
+
+.nn-edit-entry:last-child {
+  border-bottom: none;
+}
+
+/* Responsive Mobile Refinements */
+@media (max-width: 767.98px) {
+
+
+  .nn-sidebar-controls .nn-select-group { flex: none; }
+
+  .nn-select {
+    width: 100%;
+  }
+
+  .nn-editorial-panel {
+    padding: 1rem;
+  }
+
+  .nn-inline-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+    padding-top: 0.5rem;
+  }
+
+  .nn-stat-item {
+    padding: 0;
+    border-left: none;
+  }
+
+
+
+  .nn-time-readout {
+    min-width: auto;
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .nn-scenario-heading { gap: 10px; margin-bottom: 10px; }
+  .nn-hero-bar, .nn-segmented { width: 100%; }
+  .nn-seg-btn { flex: 1; }
+  .nn-main { gap: 16px; }
+  .nn-shell { padding-inline: 10px !important; }
+  .nn-canvas-hud { font-size: 12px; gap: 5px; justify-content: center; padding-inline: 6px; }
+  .nn-canvas-tools { padding-inline: 10px; justify-content: space-between; gap: 5px; }
+  .nn-dark-select { width: 126px; }
+  .nn-dark-btn { padding-inline: 8px; }
+  .nn-canvas-footer { padding: 5px 12px 12px; }
+  .nn-canvas-legend, .nn-canvas-selection { font-size: .76rem; }
+  .nn-playback-bar { padding: 12px; }
+  .nn-transport-group { width: 100%; }
+  .nn-transport-group .btn-group { flex: 1; }
+  .nn-speed-wrap { margin-left: 0; }
+  .nn-2d-panel { padding: 12px; }
+}
+
+
+#btnOpenEditor .nn-pill-count { color: var(--nn-ink); background: var(--nn-inset); }
+.nn-drawer .form-label { font-size: .86rem; }
+.nn-drawer .form-control, .nn-drawer .form-select { font-size: .9rem; }
+.nn-drawer .nn-tabs .nav-link { padding-inline: .45rem; }
+
+.nn-clear, .nn-clear:hover, .nn-clear:focus-visible { color: var(--nn-rust-dark); }

@@ -1,0 +1,111 @@
+\section{Formal System Model and Mathematical Bounds}
+\label{sec:math}
+
+The simulators express time in integer microseconds. They use \code{nearnet::arrival\_us} for serialization and propagation. For large cohorts, \code{trunk} splits the calculation at whole-microsecond boundaries to avoid intermediate overflow. They differ in what can delay a transfer. In \code{study}, each region has fixed light times, scheduled outages and limits on storage, queue space and energy. In \code{trunk}, regions compete for a queue and an energy budget. In \code{orbit}, motion and line of sight determine when a route exists.
+
+\subsection{Time-Varying Contact Graph and Wire-Timing Model}
+\label{sec:math-tvg}
+
+Following~\citet{casteigts2012tvg}, I model the interplanetary network as a directed, resource-bounded Time-Varying Graph (TVG)
+\begin{equation}
+  \mathcal{G} = (V, E, \mathcal{T}, \mathcal{C}, R, \tau, Q, \epsilon, E_{\max})
+  \label{eq:tvg}
+\end{equation}
+over discrete microsecond time domain $\mathcal{T} = \mathbb{Z}_{\ge 0}$, where:
+\begin{itemize}
+  \item $V$ is the finite set of nodes partitioned into regional cells (for example, Earth origins, planetary surface terminals, orbital stations, and relay spacecraft).
+  \item $E \subseteq V \times V$ is the set of directed links. In the orbital model, each link $e = (u, v) \in E$ has a contact plan $\mathcal{C}_e = \{[s_{e,j}, f_{e,j})\}_{j=1}^{m_e}$ of disjoint half-open intervals during which line-of-sight geometry holds (above surface horizon mask $\theta_{\min}$ and clear of celestial occultation spheres) and no outage is active.
+  \item $R_e : \mathcal{T} \to \mathbb{Z}_{\ge 0}$ gives the link transmission rate in bit/s (incorporating distance scaling or weather attenuation), and $\tau_e : \mathcal{T} \to \mathbb{Z}_{\ge 0}$ gives the one-way light propagation delay in microseconds. In the orbital simulator, each contact window fixes $R_e$ at the distance-dependent rate evaluated at the window midpoint and linearly interpolates $\tau_e$ between the light times evaluated at the window start and end; projection of three-dimensional inertial positions gives each endpoint as $\mathrm{round}(10^6 \|\mathbf{x}_v(t) - \mathbf{x}_u(t)\|_2 / c)$ with $c = 299{,}792.458\,\text{km/s}$.
+  \item In the regional models, $Q_e \in \mathbb{Z}_{>0}$ bounds simultaneously queued bytes on link $e$, $\epsilon > 0$ specifies transmission energy cost in J/byte, and $E_{\max} > 0$ caps cumulative regional link energy (yielding a hard cumulative wire-byte ceiling $B_{\max} = \lfloor E_{\max} / \epsilon \rfloor$).
+\end{itemize}
+
+\begin{definition}[Exact Idle-Transmitter Arrival Function]
+\label{def:arrival}
+For a frame of $L$ wire bytes enqueued at an idle transmitter on link $e$ at time $t$ while contact $e$ is up with rate $R > 0$ and one-way light delay $\tau$, the last-bit arrival time in microseconds is
+\begin{equation}
+  A(t, L, R, \tau) = t + \left\lceil \frac{8 \cdot 10^6 \, L}{R} \right\rceil + \tau
+  \label{eq:arrival}
+\end{equation}
+matching \code{nearnet::arrival\_us} in \code{src/lib.rs}.
+For an orbital contact $[s,f)$, let $u=\max(t,t_{\rm free},s)$, where $t_{\rm free}$ is the transmitter's next free time. The contact is feasible if $A(u,L,R_e(u),0)\le f$. For each directed edge, the contact graph router compares $A(u,L,R_e(u),\tau_e(u))$ across feasible contacts. A later, faster contact can deliver first. The router uses the current queue state and recomputes the route at each hop.
+In the regional \code{study} model, outages can interrupt transfers.
+An interrupted transmission started before a surprise outage boundary $a$ with $t_{\text{end}} > a$ is dropped. When the queue and energy budgets permit, the simulation charges $\min(L, \lfloor (a - t_{\text{tx}}) R_e(t_{\text{tx}}) / (8 \cdot 10^6) \rfloor)$ transmitted bytes against the regional energy budget.
+\end{definition}
+
+A \emph{temporal journey} $\mathcal{J}$ from $u_0$ to $u_k$ starting at $t_0$ is a sequence of scheduled transmissions $(e_1, t_1), \dots, (e_k, t_k)$ with $e_r = (u_{r-1}, u_r)$ such that each hop departs at or after the previous hop's arrival time for $r>1$, with $t_1 \ge t_0$ and every transmission feasible in its contact.
+\[t_r \ge A(t_{r-1}, L_{r-1}, R_{e_{r-1}}(t_{r-1}), \tau_{e_{r-1}}(t_{r-1})).\]
+A region $U \subset V$ is \emph{partitioned} from $W \subset V$ during $[t_a, t_b)$ if no temporal journey departing $U$ in $[t_a, t_b)$ reaches $W$ before $t_b$, and vice versa.
+
+\subsubsection{Task, Freshness, and Policy Model}
+
+Each scheduled authorized task $i \in \{1, \dots, N\}$ arrives at time $t_i^{\text{start}}$ with a task class (read, search, private read, write, asynchronous job or local service), target object $o_i \in \mathcal{O}$ of size $s(o_i)$, principal $p_i$, and patience deadline $D_i$ (30\,s in browser mode, 3,600\,s in interactive regional mode, and 86,400\,s for asynchronous jobs).
+In \code{study}, an object $o$ evolves across discrete versions $v(o, t) = \lfloor t / \Delta_{\text{ver}} \rfloor$.
+The following model describes an authorized shared replica. The regional simulators abstract permissions through task classes and eligibility rules. The separate vault tests exercise actual signatures, access control and clock uncertainty. A local copy of $o$ generated at origin timestamp $t_{\text{born}}$ and received locally at $t_{\text{recv}}$ is \emph{policy-compliant} for task $i$ at service completion time $t_{\text{done}}$ only if all four conditions hold:
+\begin{enumerate}
+  \item \textbf{Causal receipt:} $t_{\text{recv}} \le t_i^{\text{start}}$.
+  \item \textbf{Freshness and clock uncertainty:} let $b$ be the issue time or the latest successful revalidation time, and $g$ the signed grant expiry. With clock uncertainty $\delta\ge0$, require $b \le t_{\rm done}-\delta$ and $t_{\rm done}+\delta < \min(g,b+\Delta_{\rm ttl})$. Revalidation can reset HTTP freshness but cannot extend $g$.
+  \item \textbf{Unrevoked status:} no valid signed revocation targeting $(o, \text{bundle\_id}, v)$ has been applied.
+  \item \textbf{Authorization and privacy isolation:} the local store holds explicit \code{serve} permission for $(o, \text{audience}(p_i))$, the item satisfies the shared archive policy (which excludes \code{no-store}, \code{private} and \code{no-cache}), and all \code{Vary} header values match.
+\end{enumerate}
+
+Let $W_i \in \mathbb{R}_{\ge 0} \cup \{+\infty\}$ denote task $i$'s compliant completion latency.
+Any task that times out ($t_{\text{done}} - t_i^{\text{start}} > D_i$), suffers an unrecovered drop, fails authorization, or violates freshness is assigned $W_i = +\infty$.
+The empirical cumulative distribution function at horizon $h \in \{1\,\text{s}, 60\,\text{s}, 3600\,\text{s}, 86400\,\text{s}\}$ is $F(h) = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}[W_i \le h]$.
+
+\subsection{When Must a Task Wait?}
+\label{sec:math-bounds}
+
+\begin{theorem}[Request-dependent information]
+\label{thm:causal}
+Suppose the authority must receive a complete client request before generating a response, the client needs the complete response for success, and all hops use whole-message forwarding. Write $A^*_{uv}(t,L)$ for the earliest last-bit arrival over all feasible journeys from $u$ to $v$ with release time $t$ and wire length $L$. Include waiting, allow a journey to depart later, and set the value to infinity when delivery is impossible. For client $u$, authority $v$, request length $r$, response length $s$ and minimum processing time $p$,
+\begin{equation}
+ W_i \ge A^*_{vu}\big(A^*_{uv}(t_i,r)+p,s\big)-t_i .
+\end{equation}
+Here $t_i$ is the start time. Each journey may optimistically ignore contention from the other.
+\end{theorem}
+\begin{proof}
+A valid request cannot arrive before the minimum over its feasible journeys. The complete response becomes available at least $p$ later. Allowing waiting makes earliest arrival nondecreasing in release time, since the earlier sender can wait for any later departure. Composing the two minima therefore gives a lower bound even when their minimizing journeys cannot be scheduled jointly.
+\end{proof}
+
+For a fixed symmetric link and no serialization the bound reduces to $2\tau+p$. The cold proxy waits for upstream connection confirmation. TLS then exchanges the client and server flights before the first authenticated application request and its reply. These three dependent exchanges cost at least $6\tau$ in this fixture, or $1{,}092$ seconds with a one-way delay of 182 seconds. A search followed by a dependent fetch adds another exchange. Connection reuse, early data, cut-through forwarding and in-flight updates change the premises. An unsolicited observation needs only its return journey. No universal three-round-trip bound applies to HTTPS.
+
+\begin{proposition}[Isolation and authority]
+Suppose an endpoint region $U$ experiences total cut unavailability from origin region $W$ through task deadline $d$, including zero in-flight arrivals from $W$ reaching $U$ on or before $d$.
+If two admissible executions produce identical local observations at $U$ through $d$ and require disjoint sets of compliant answers, no algorithm at $U$ can guarantee compliant success in both executions by $d$.
+A sufficient condition for local completion is that $U$ can compute a correct answer from its existing state, holds every required permission through completion, and can finish the computation and delivery in time $\tau_{\mathrm{local}}\le d-t_i$.
+\end{proposition}
+\begin{proof}
+Fix the local random choices. Both executions yield identical local inputs through $d$ and therefore identical local outputs, which cannot belong to two disjoint valid-answer sets. Randomization produces identical output distributions across the two executions, leaving at least one execution below probability one. When local state, authorization, freshness, and bounded execution $\tau_{\mathrm{local}} \le d - t_i$ all hold, completion depends solely on local state inside $U$.
+\end{proof}
+
+Consider two possible outcomes of a remote commit after an acknowledgment is lost, or a revocation issued after disconnection. The same local state is consistent with both. A pre-issued lease can authorize use until expiry when delayed revocation is acceptable. If immediate revocation is mandatory the replica needs a live check or must refuse. A missing outbound path alone says little about reads when a reply is already in flight. Conversely, possession of the bytes alone gives no permission to serve.
+
+\subsection{Cost of Continuous Coverage}
+\begin{proposition}[Replacement traffic]
+Assume the store starts empty before seeding. Charge all seeding traffic, including transfers before time zero, and require continuous coverage of $[0,H)$. Each full copy of object $j$ consumes $s_j$ bytes and covers at most $T_j>0$ seconds. If freshness can be renewed only by full replacement and objects cannot share bytes, total traffic is at least
+\[
+ B_{\min}=\sum_j s_j\lceil H/T_j\rceil .
+\]
+With constant energy $\epsilon$ per byte, $\epsilon B_{\min}$ is a necessary energy budget.
+\end{proposition}
+\begin{proof}
+The union of the validity intervals of $k$ copies of an object has length at most $kT_j$. Covering $H$ requires at least $\lceil H/T_j\rceil$ copies. Add their independent costs, including transfers made before time zero.
+\end{proof}
+The condition is insufficient if contacts miss renewal deadlines. Transfer time can consume useful lifetime before receipt. Conditional validation, deltas and deduplication violate the full-replacement premise. A system that only needs coverage at sparse request times can leave gaps and spend much less.
+
+\subsection{An Exact Placement Benchmark}
+\label{sec:math-froap}
+\begin{proposition}[Optimal Static Hindsight Placement]
+Given advance knowledge of an evaluation trace, let $v_j$ count eligible public reads and searches for object $j$. Assume one fixed placement, free instantaneous seeding, no expiry, independent object values, and local processing within one second. An index adds one KiB per object in the indexed benchmark; the raw benchmark optimistically allows searches without charging index space. Round the total capacity down to $C$ KiB, with integral object sizes $w_j$ in KiB. With $D(0,c)=0$, the optimal public task count satisfies
+\[
+ D(j,c)=\max\{D(j-1,c),\ v_j+D(j-1,c-w_j)\},
+\]
+omitting the second term if $w_j>c$.
+\end{proposition}
+\begin{proof}
+Every feasible set either excludes object $j$ or includes it, spending $w_j$ and leaving an independent subproblem. Each feasible maximizing choice extends to a feasible placement. Induction from the empty set proves equality.
+\end{proof}
+A descending capacity loop uses $O(C)$ memory and $O(C|\mathcal O|)$ time. I add independent local service tasks and divide by all starts. The two-phase benchmark solves the raw problem separately in each half with a free swap. The analysis enumerates all $2^{16}$ subsets on smaller instances. These are upper bounds for the specified placement classes. A changing cache, an additional endpoint store or a short remote path can exceed a static bound. Only the hindsight benchmark observes future demand.
+
+\paragraph{Why the ordering can reverse.}
+With space for one object, retaining only the last request misses every subsequent request in an alternating sequence. A fixed placement serves half of an even-length sequence. After a permanent change to a second object the same adaptive rule loses just one request. Similarly, a two-transfer energy allowance can serve two different reads on demand. Spending one transfer on an unused prediction leaves the second read unfinished. These examples isolate the mechanisms tested by the ablations. They do not estimate real browsing frequencies.

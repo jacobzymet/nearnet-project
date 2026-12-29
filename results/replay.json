@@ -1,0 +1,1172 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "lab/replay.py",
+    "--profile",
+    "debug"
+  ],
+  "git_dirty": false,
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "cpu": "Apple M4 Pro",
+  "python": "3.13.5",
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "inputs": {
+    "Cargo.toml": "331433777a6168d9253b42f473e993e733026a72b5252cdd8a4a96354e637ba5",
+    "Cargo.lock": "eee821e2e920ffa871d4003b48179c0fda1de5957d62b4923d293d092bc99bf3",
+    "src/lib.rs": "f89df9c67c8b6745da3f1ba4d4b34084a9a6007bbc54953f442cbf62cd4728c8",
+    "src/cli.rs": "0a95184ee972c47364769c0218661aa7a6d4ccbd9e1e374a615b0f5641b89b63",
+    "src/fs_util.rs": "b81696c03538cebc1a908559004c63439ae0d64cb723cd6671791c62d98bc17f",
+    "src/util.rs": "f45ed48ff6e22595a71385874490db0d753dc524305143173335b55926de2bd3",
+    "src/sim_common.rs": "2324292cd407d269fef111ed8ee14f6711815da795871488c4d8b35ca87ba98c",
+    "src/sim_common/cache.rs": "0e818b7f902785ea080af549a9a094dbda78031ea56a3efdd511a890b4d90d4a",
+    "src/bin/peer.rs": "5a1e2706b545b2e71da19ada7bbd83f6ae3ffbd703868d84f5c99f4cc4256b58",
+    "src/fed/mod.rs": "1ae4419bc6a7f127db3064a38bf7d0c081206db811108aaa16a8009daae9890e",
+    "src/fed/node/control.rs": "6d5c65d1967fe9bb780879ae3d832205814c8156874ec9e6c58cd69e46821e96",
+    "src/fed/node/mod.rs": "4c7c3ceecd2dc76f63fdc2b4bd414a33865acd67b29375e531b9c038cf3acfc9",
+    "src/fed/node/session.rs": "73b0f98557a6523cbc8c4f9c5ab34cb99e430a3c1c8538573c6c6743ec00c53b",
+    "src/fed/node/sync.rs": "839eb7a36c3e579d3e7772aa06a8d03eeb486d57c7c867ab44e50c9487afed52",
+    "src/fed/node/tests.rs": "03ae8c71436f19b11a07f98da474e4e011850abbc04fa606217dada3b1ddca0d",
+    "src/fed/proto.rs": "5220115aca8a2e3dd1434b646808719e2595d807c02f59b2f6425c0b8cb33042",
+    "src/fed/proto/tests.rs": "cab67829122cd74fd35985635b3a7b1ce364f9e7d7acd19c768228a32e37fc44",
+    "src/fed/store.rs": "24382f4c52f403cdf205b1e3eefb91e8c1cc0bdaaba43147bbd0be86e600c012",
+    "src/fed/store/tests.rs": "dc01da0e480513786ad3b4406356b7299ac01b1901f1e37b20373154e20fe11a",
+    "src/fed/tests.rs": "56b2eddd2a598c1ca232ad8460699751a35d93902ce1648782fa96858ed8cae7",
+    "src/fed/tls.rs": "260c70367c53ae4bb0a919eabdf35c7fca428a7405a7c18aed90f61077af49f6",
+    "src/bin/replay.rs": "d27e1cc69100246549c160a63423c1b9c9c1d1b895d3cf6b3fd8f874aa5ba7d2",
+    "src/replay/mod.rs": "f8b451709b9dddfbd4e78f9b0692614ff295af2353975df79844328171c31065",
+    "src/replay/packet.rs": "05330ac5909bbc9da52e64da74488fd047e0d8ba003b7c8e138c9ae6f8ea3791",
+    "src/replay/tests.rs": "aa4878ced8ac6a99098d274fd6fab1fc6affff3c34b61a3c4e02ad968cc6e235",
+    "src/replay/virtual_fed/link.rs": "ddfc4493bc18aec5af51a9fb70180b464464000f8dc638b7c4217b0535c4c685",
+    "src/replay/virtual_fed/mod.rs": "d33a020552a537a6580db25ba1520e11d0569b9c78579bf2e499b281e7839f16",
+    "src/replay/virtual_fed/model.rs": "c8d2e52dfa6fd1215cbe288c506cfa1d0fc1f0c11202bee8d09877425e7a5946",
+    "src/replay/virtual_fed/peer.rs": "3532f421677fb63ddc4aceec448e2f8ac9dd08344e49b29fd69f0e116096da70",
+    "src/replay/virtual_fed/run.rs": "623a51dbe3bea219c93b0398b4c4068f0cc2fe64c246f3e29c73e02d67d9e049",
+    "lab/replay.py": "6630299ce562adb5aa68d6c1cd1fc9b958938cd8b20660cc651aa6dcf1e3ea05",
+    "lab/federation.py": "77a5c281de2f798ba70b27341bdf687b576f33a5395d946242989d9bead6313c",
+    "lab/record.py": "2d25878626146247cca1b888b94cbfcbee022003d158b0b991a862f7cadd7b0c",
+    "lab/fed_suite/__init__.py": "e9d28c463b6929e18e166091773ba6e50d84d2a78cf2227f487690bc9b534864",
+    "lab/fed_suite/harness.py": "3503e6c7d56381c6c3a365b64dbfc93b0413c9103b8476503ac4cc29df00da90",
+    "lab/fed_suite/runner.py": "40f1a523bfa9f67bd90e378bc886be90a2190b91c408c80659ec5a084e0638f3",
+    "lab/fed_suite/scenarios_core.py": "30cd66c497ede8cf42521508f3abedeb74f8879c0a2f282ac4f8d7b5933d5640",
+    "lab/fed_suite/scenarios_lifecycle.py": "a83b8ae263ba71441a26b58ba2d8643bda8b9fdeefde3f5ed7f31732a3de8682",
+    "lab/fed_suite/scenarios_malformed.py": "696b064bedaa0d1c2f70228545d2acd117439abab70613040df55dfa8a1813e3",
+    "lab/fed_suite/scenarios_resilience.py": "d0232e6f4dcc7d348c180cff52ade7b9473e8396b99f608ee4597d5c08084eff",
+    "lab/_shared/__init__.py": "d622b7df7e056db0362e285f12f27a3fcaeb88ef3b01bb5cc8b745e0093c41c1",
+    "lab/_shared/archive.py": "517b0c6caa8b7669ccadcaa44c48248c59eb46a6630a550c39ecac6d422b37e6",
+    "lab/_shared/browser.py": "1d451fbf840e53226ae5c1a03cad376dac5571b0dcf72203f667ddb953be5a6f",
+    "lab/_shared/checks.py": "a27fd5a057166889a2f5c3947f173c8104b1ddff47403aeddeaa2cf970f1dd2d",
+    "lab/_shared/hashing.py": "f4ae2b37495c834cdb6b2dc465ee276a4dcd257b7a13c871bfb167ba397f56f8",
+    "lab/_shared/inputs.py": "041874f983dd4e7770c86f044d0c59e81eae91b1cade933e1d0e2ddc173b84fd",
+    "lab/_shared/paths.py": "a63b8cdbeb808482af25dbf4a93009a49a5db7929b903e12d3839a7530fc4916",
+    "lab/_shared/polling.py": "81d5303fa4e3df5907dc3db1f25c4e0e2dfb4c691d79cbc90315d88366122a03",
+    "lab/_shared/process.py": "80dbcb7a05f9ea18be1148e48d2f487c86cef5707f55c939b1898271f2e60085",
+    "lab/_shared/tls.py": "f0ed3b02016680f4de026515731a054c445e6fb34e93005527c52ce12996f680",
+    "lab/_shared/wire.py": "999dfb80f02bc8fc4eb33e216b68936b5f58fe07808743601501de56fe3b2abd"
+  },
+  "utc": "2026-12-29T15:28:54Z",
+  "units": "SI s, bytes, bit/s, J unless suffixed; RSS bytes",
+  "seed": 20261223,
+  "binary": {
+    "path": "target/debug/replay",
+    "sha256": "dc574a6a73fb2aa3b0ed0697b8fd2c5abd90ed850fe9423b2c31991163a4ed2b",
+    "profile": "debug"
+  },
+  "peer_binary": {
+    "path": "target/debug/peer",
+    "sha256": "7afa73809645dec75237a4767e82d4588afaa0839e1248ac7304263992b5b239"
+  },
+  "matches": [
+    {
+      "phase": "partition_enqueue",
+      "live_s": 1.3633356250356883,
+      "virtual_us": 0,
+      "observed": {
+        "queue": 4,
+        "probes": {},
+        "alpha": {
+          "item-acl-conflict": "active",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "active",
+          "item-valid": "active"
+        },
+        "beta": {
+          "item-acl-conflict": "missing",
+          "item-acl-probe": "missing",
+          "item-persist": "missing",
+          "item-short-lease": "missing",
+          "item-valid": "missing"
+        }
+      }
+    },
+    {
+      "phase": "outage_expiry",
+      "live_s": 6.5471811660099775,
+      "virtual_us": 5000000,
+      "observed": {
+        "queue": 3,
+        "probes": {},
+        "alpha": {
+          "item-acl-conflict": "active",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "expired",
+          "item-valid": "active"
+        },
+        "beta": {
+          "item-acl-conflict": "missing",
+          "item-acl-probe": "missing",
+          "item-persist": "missing",
+          "item-short-lease": "missing",
+          "item-valid": "missing"
+        }
+      }
+    },
+    {
+      "phase": "restore_deliver_and_acl_conflict",
+      "live_s": 6.88629633304663,
+      "virtual_us": 12814625,
+      "observed": {
+        "queue": 0,
+        "probes": {},
+        "alpha": {
+          "item-acl-conflict": "active",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "expired",
+          "item-valid": "active"
+        },
+        "beta": {
+          "item-acl-conflict": "missing",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "missing",
+          "item-valid": "active"
+        }
+      }
+    },
+    {
+      "phase": "withdrawal_propagation",
+      "live_s": 7.179737541126087,
+      "virtual_us": 16410750,
+      "observed": {
+        "queue": 0,
+        "probes": {},
+        "alpha": {
+          "item-acl-conflict": "active",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "expired",
+          "item-valid": "withdrawn"
+        },
+        "beta": {
+          "item-acl-conflict": "missing",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "missing",
+          "item-valid": "withdrawn"
+        }
+      }
+    },
+    {
+      "phase": "restart_and_stale_replay_denial",
+      "live_s": 7.466963333077729,
+      "virtual_us": 25235125,
+      "observed": {
+        "queue": 0,
+        "probes": {
+          "stale_withdrawn_replay_nack": "withdrawn",
+          "stale_duplicate_replay_nack": "duplicate_replay",
+          "stale_expired_replay_nack": "expired"
+        },
+        "alpha": {
+          "item-acl-conflict": "active",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "expired",
+          "item-valid": "withdrawn"
+        },
+        "beta": {
+          "item-acl-conflict": "missing",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "missing",
+          "item-valid": "withdrawn"
+        }
+      }
+    },
+    {
+      "phase": "direct_import_acl_conflict_probe",
+      "live_s": 7.663603583117947,
+      "virtual_us": 28845000,
+      "observed": {
+        "queue": 0,
+        "probes": {
+          "import_acl_conflict_nack": "unauthorized_route"
+        },
+        "alpha": {
+          "item-acl-conflict": "active",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "expired",
+          "item-valid": "withdrawn"
+        },
+        "beta": {
+          "item-acl-conflict": "missing",
+          "item-acl-probe": "missing",
+          "item-persist": "active",
+          "item-short-lease": "missing",
+          "item-valid": "withdrawn"
+        }
+      }
+    }
+  ],
+  "virtual": {
+    "schema_version": 1,
+    "federation": {
+      "base_unix_s": 1700000000,
+      "bps": 64000,
+      "light_us": 1280000,
+      "contact_blocked_returned_none": true,
+      "checkpoints": [
+        {
+          "phase": "partition_enqueue",
+          "contact_up": false,
+          "virtual_time_us": 0,
+          "virtual_unix_s": 1700000000,
+          "alpha": {
+            "node_id": "mars-alpha",
+            "items_status": {
+              "item-acl-conflict": "active",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "active",
+              "item-valid": "active"
+            },
+            "active_payloads": {
+              "item-acl-conflict": "restricted-audit-entry",
+              "item-persist": "batch-01:catalog=v1",
+              "item-short-lease": "ephemeral-token-3s",
+              "item-valid": "batch-01:sample=610"
+            },
+            "queue_items": 4,
+            "metrics": {
+              "published_local": 4,
+              "accepted_in": 0,
+              "delivered_out": 0,
+              "withdrawals_local": 0,
+              "withdrawals_accepted": 0,
+              "acl_denied": 0,
+              "replay_rejected": 0,
+              "expired_dropped": 0,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 0
+            }
+          },
+          "beta": {
+            "node_id": "mars-beta",
+            "items_status": {
+              "item-acl-conflict": "missing",
+              "item-acl-probe": "missing",
+              "item-persist": "missing",
+              "item-short-lease": "missing",
+              "item-valid": "missing"
+            },
+            "active_payloads": {},
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 0,
+              "accepted_in": 0,
+              "delivered_out": 0,
+              "withdrawals_local": 0,
+              "withdrawals_accepted": 0,
+              "acl_denied": 0,
+              "replay_rejected": 0,
+              "expired_dropped": 0,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 0
+            }
+          },
+          "probes": {},
+          "wire_transfers_in_phase": 0
+        },
+        {
+          "phase": "outage_expiry",
+          "contact_up": false,
+          "virtual_time_us": 5000000,
+          "virtual_unix_s": 1700000005,
+          "alpha": {
+            "node_id": "mars-alpha",
+            "items_status": {
+              "item-acl-conflict": "active",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "expired",
+              "item-valid": "active"
+            },
+            "active_payloads": {
+              "item-acl-conflict": "restricted-audit-entry",
+              "item-persist": "batch-01:catalog=v1",
+              "item-valid": "batch-01:sample=610"
+            },
+            "queue_items": 3,
+            "metrics": {
+              "published_local": 4,
+              "accepted_in": 0,
+              "delivered_out": 0,
+              "withdrawals_local": 0,
+              "withdrawals_accepted": 0,
+              "acl_denied": 0,
+              "replay_rejected": 0,
+              "expired_dropped": 2,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 0
+            }
+          },
+          "beta": {
+            "node_id": "mars-beta",
+            "items_status": {
+              "item-acl-conflict": "missing",
+              "item-acl-probe": "missing",
+              "item-persist": "missing",
+              "item-short-lease": "missing",
+              "item-valid": "missing"
+            },
+            "active_payloads": {},
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 0,
+              "accepted_in": 0,
+              "delivered_out": 0,
+              "withdrawals_local": 0,
+              "withdrawals_accepted": 0,
+              "acl_denied": 0,
+              "replay_rejected": 0,
+              "expired_dropped": 0,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 0
+            }
+          },
+          "probes": {},
+          "wire_transfers_in_phase": 0
+        },
+        {
+          "phase": "restore_deliver_and_acl_conflict",
+          "contact_up": true,
+          "virtual_time_us": 12814625,
+          "virtual_unix_s": 1700000012,
+          "alpha": {
+            "node_id": "mars-alpha",
+            "items_status": {
+              "item-acl-conflict": "active",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "expired",
+              "item-valid": "active"
+            },
+            "active_payloads": {
+              "item-acl-conflict": "restricted-audit-entry",
+              "item-persist": "batch-01:catalog=v1",
+              "item-valid": "batch-01:sample=610"
+            },
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 4,
+              "accepted_in": 0,
+              "delivered_out": 2,
+              "withdrawals_local": 0,
+              "withdrawals_accepted": 0,
+              "acl_denied": 0,
+              "replay_rejected": 0,
+              "expired_dropped": 2,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 1
+            }
+          },
+          "beta": {
+            "node_id": "mars-beta",
+            "items_status": {
+              "item-acl-conflict": "missing",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "missing",
+              "item-valid": "active"
+            },
+            "active_payloads": {
+              "item-persist": "batch-01:catalog=v1",
+              "item-valid": "batch-01:sample=610"
+            },
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 0,
+              "accepted_in": 2,
+              "delivered_out": 0,
+              "withdrawals_local": 0,
+              "withdrawals_accepted": 0,
+              "acl_denied": 1,
+              "replay_rejected": 0,
+              "expired_dropped": 0,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 0
+            }
+          },
+          "probes": {},
+          "wire_transfers_in_phase": 3
+        },
+        {
+          "phase": "withdrawal_propagation",
+          "contact_up": true,
+          "virtual_time_us": 16410750,
+          "virtual_unix_s": 1700000016,
+          "alpha": {
+            "node_id": "mars-alpha",
+            "items_status": {
+              "item-acl-conflict": "active",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "expired",
+              "item-valid": "withdrawn"
+            },
+            "active_payloads": {
+              "item-acl-conflict": "restricted-audit-entry",
+              "item-persist": "batch-01:catalog=v1"
+            },
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 4,
+              "accepted_in": 0,
+              "delivered_out": 3,
+              "withdrawals_local": 1,
+              "withdrawals_accepted": 0,
+              "acl_denied": 0,
+              "replay_rejected": 0,
+              "expired_dropped": 2,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 1
+            }
+          },
+          "beta": {
+            "node_id": "mars-beta",
+            "items_status": {
+              "item-acl-conflict": "missing",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "missing",
+              "item-valid": "withdrawn"
+            },
+            "active_payloads": {
+              "item-persist": "batch-01:catalog=v1"
+            },
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 0,
+              "accepted_in": 2,
+              "delivered_out": 0,
+              "withdrawals_local": 0,
+              "withdrawals_accepted": 1,
+              "acl_denied": 1,
+              "replay_rejected": 0,
+              "expired_dropped": 0,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 0
+            }
+          },
+          "probes": {},
+          "wire_transfers_in_phase": 1
+        },
+        {
+          "phase": "restart_and_stale_replay_denial",
+          "contact_up": true,
+          "virtual_time_us": 25235125,
+          "virtual_unix_s": 1700000025,
+          "alpha": {
+            "node_id": "mars-alpha",
+            "items_status": {
+              "item-acl-conflict": "active",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "expired",
+              "item-valid": "withdrawn"
+            },
+            "active_payloads": {
+              "item-acl-conflict": "restricted-audit-entry",
+              "item-persist": "batch-01:catalog=v1"
+            },
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 4,
+              "accepted_in": 0,
+              "delivered_out": 3,
+              "withdrawals_local": 1,
+              "withdrawals_accepted": 0,
+              "acl_denied": 0,
+              "replay_rejected": 0,
+              "expired_dropped": 2,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 1
+            }
+          },
+          "beta": {
+            "node_id": "mars-beta",
+            "items_status": {
+              "item-acl-conflict": "missing",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "missing",
+              "item-valid": "withdrawn"
+            },
+            "active_payloads": {
+              "item-persist": "batch-01:catalog=v1"
+            },
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 0,
+              "accepted_in": 2,
+              "delivered_out": 0,
+              "withdrawals_local": 0,
+              "withdrawals_accepted": 1,
+              "acl_denied": 1,
+              "replay_rejected": 1,
+              "expired_dropped": 1,
+              "withdrawn_rejected": 1,
+              "remote_nacks": 0
+            }
+          },
+          "probes": {
+            "stale_duplicate_replay_nack": "duplicate_replay",
+            "stale_expired_replay_nack": "expired",
+            "stale_withdrawn_replay_nack": "withdrawn"
+          },
+          "wire_transfers_in_phase": 3
+        },
+        {
+          "phase": "direct_import_acl_conflict_probe",
+          "contact_up": true,
+          "virtual_time_us": 28845000,
+          "virtual_unix_s": 1700000028,
+          "alpha": {
+            "node_id": "mars-alpha",
+            "items_status": {
+              "item-acl-conflict": "active",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "expired",
+              "item-valid": "withdrawn"
+            },
+            "active_payloads": {
+              "item-acl-conflict": "restricted-audit-entry",
+              "item-persist": "batch-01:catalog=v1"
+            },
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 4,
+              "accepted_in": 0,
+              "delivered_out": 3,
+              "withdrawals_local": 1,
+              "withdrawals_accepted": 0,
+              "acl_denied": 0,
+              "replay_rejected": 0,
+              "expired_dropped": 2,
+              "withdrawn_rejected": 0,
+              "remote_nacks": 1
+            }
+          },
+          "beta": {
+            "node_id": "mars-beta",
+            "items_status": {
+              "item-acl-conflict": "missing",
+              "item-acl-probe": "missing",
+              "item-persist": "active",
+              "item-short-lease": "missing",
+              "item-valid": "withdrawn"
+            },
+            "active_payloads": {
+              "item-persist": "batch-01:catalog=v1"
+            },
+            "queue_items": 0,
+            "metrics": {
+              "published_local": 0,
+              "accepted_in": 2,
+              "delivered_out": 0,
+              "withdrawals_local": 0,
+              "withdrawals_accepted": 1,
+              "acl_denied": 2,
+              "replay_rejected": 1,
+              "expired_dropped": 1,
+              "withdrawn_rejected": 1,
+              "remote_nacks": 0
+            }
+          },
+          "probes": {
+            "import_acl_conflict_nack": "unauthorized_route"
+          },
+          "wire_transfers_in_phase": 1
+        }
+      ],
+      "wire_events": [
+        {
+          "phase": "restore_deliver_and_acl_conflict",
+          "from": "mars-alpha",
+          "to": "mars-beta",
+          "id": "item-valid",
+          "frame_kind": "publish",
+          "frame_bytes": 280,
+          "tx_start_us": 5000000,
+          "arrive_us": 6315000,
+          "response_kind": "ack",
+          "response_code": null,
+          "response_bytes": 53,
+          "response_arrive_us": 7601625
+        },
+        {
+          "phase": "restore_deliver_and_acl_conflict",
+          "from": "mars-alpha",
+          "to": "mars-beta",
+          "id": "item-persist",
+          "frame_kind": "publish",
+          "frame_bytes": 280,
+          "tx_start_us": 7601625,
+          "arrive_us": 8916625,
+          "response_kind": "ack",
+          "response_code": null,
+          "response_bytes": 55,
+          "response_arrive_us": 10203500
+        },
+        {
+          "phase": "restore_deliver_and_acl_conflict",
+          "from": "mars-alpha",
+          "to": "mars-beta",
+          "id": "item-acl-conflict",
+          "frame_kind": "publish",
+          "frame_bytes": 293,
+          "tx_start_us": 10203500,
+          "arrive_us": 11520125,
+          "response_kind": "nack",
+          "response_code": "unauthorized_route",
+          "response_bytes": 116,
+          "response_arrive_us": 12814625
+        },
+        {
+          "phase": "withdrawal_propagation",
+          "from": "mars-alpha",
+          "to": "mars-beta",
+          "id": "item-valid",
+          "frame_kind": "withdraw",
+          "frame_bytes": 235,
+          "tx_start_us": 13814625,
+          "arrive_us": 15124000,
+          "response_kind": "ack",
+          "response_code": null,
+          "response_bytes": 54,
+          "response_arrive_us": 16410750
+        },
+        {
+          "phase": "restart_and_stale_replay_denial",
+          "from": "mars-alpha",
+          "to": "mars-beta",
+          "id": "item-valid",
+          "frame_kind": "publish",
+          "frame_bytes": 280,
+          "tx_start_us": 17410750,
+          "arrive_us": 18725750,
+          "response_kind": "nack",
+          "response_code": "withdrawn",
+          "response_bytes": 101,
+          "response_arrive_us": 20018375
+        },
+        {
+          "phase": "restart_and_stale_replay_denial",
+          "from": "mars-alpha",
+          "to": "mars-beta",
+          "id": "item-persist",
+          "frame_kind": "publish",
+          "frame_bytes": 280,
+          "tx_start_us": 20018375,
+          "arrive_us": 21333375,
+          "response_kind": "nack",
+          "response_code": "duplicate_replay",
+          "response_bytes": 117,
+          "response_arrive_us": 22628000
+        },
+        {
+          "phase": "restart_and_stale_replay_denial",
+          "from": "mars-alpha",
+          "to": "mars-beta",
+          "id": "item-short-lease",
+          "frame_kind": "publish",
+          "frame_bytes": 285,
+          "tx_start_us": 22628000,
+          "arrive_us": 23943625,
+          "response_kind": "nack",
+          "response_code": "expired",
+          "response_bytes": 92,
+          "response_arrive_us": 25235125
+        },
+        {
+          "phase": "direct_import_acl_conflict_probe",
+          "from": "mars-alpha",
+          "to": "mars-beta",
+          "id": "item-acl-probe",
+          "frame_kind": "publish",
+          "frame_bytes": 286,
+          "tx_start_us": 26235125,
+          "arrive_us": 27550875,
+          "response_kind": "nack",
+          "response_code": "unauthorized_route",
+          "response_bytes": 113,
+          "response_arrive_us": 28845000
+        }
+      ]
+    },
+    "packet_event": {
+      "primary_run": {
+        "bps": 128000,
+        "light_us": 250000,
+        "mtu_payload_bytes": 512,
+        "header_bytes": 40,
+        "queue_cap_bytes": 2800,
+        "loss_ppm": 100000,
+        "seed": 20261223,
+        "counters": {
+          "submitted_packets": 11,
+          "tx_packets": 8,
+          "rx_packets": 6,
+          "queue_dropped_packets": 3,
+          "channel_dropped_packets": 2,
+          "submitted_wire_bytes": 5812,
+          "tx_wire_bytes": 4156,
+          "rx_wire_bytes": 3052,
+          "queue_dropped_wire_bytes": 1656,
+          "channel_dropped_wire_bytes": 1104,
+          "tx_payload_bytes": 3836,
+          "rx_payload_bytes": 2812,
+          "peak_queue_bytes": 2624,
+          "final_time_us": 811250
+        },
+        "invariants": {
+          "monotonic_event_time": true,
+          "causal_send_before_arrive_or_drop": true,
+          "non_overlapping_tx_windows": true,
+          "queue_cap_respected": true,
+          "packet_conservation_ok": true,
+          "wire_byte_conservation_ok": true,
+          "reassembly_integrity_ok": true,
+          "all_ok": true
+        },
+        "messages": [
+          {
+            "msg_id": 0,
+            "submitted_payload_bytes": 1400,
+            "total_packets": 3,
+            "transmitted_packets": 3,
+            "queue_dropped_packets": 0,
+            "channel_dropped_packets": 1,
+            "arrived_packets": 2,
+            "reassembled": false,
+            "reassembled_bytes": 888,
+            "reassembled_at_us": null
+          },
+          {
+            "msg_id": 1,
+            "submitted_payload_bytes": 1024,
+            "total_packets": 2,
+            "transmitted_packets": 2,
+            "queue_dropped_packets": 0,
+            "channel_dropped_packets": 0,
+            "arrived_packets": 2,
+            "reassembled": true,
+            "reassembled_bytes": 1024,
+            "reassembled_at_us": 414000
+          },
+          {
+            "msg_id": 2,
+            "submitted_payload_bytes": 2048,
+            "total_packets": 4,
+            "transmitted_packets": 1,
+            "queue_dropped_packets": 3,
+            "channel_dropped_packets": 1,
+            "arrived_packets": 0,
+            "reassembled": false,
+            "reassembled_bytes": 0,
+            "reassembled_at_us": null
+          },
+          {
+            "msg_id": 3,
+            "submitted_payload_bytes": 900,
+            "total_packets": 2,
+            "transmitted_packets": 2,
+            "queue_dropped_packets": 0,
+            "channel_dropped_packets": 0,
+            "arrived_packets": 2,
+            "reassembled": true,
+            "reassembled_bytes": 900,
+            "reassembled_at_us": 811250
+          }
+        ],
+        "trace": [
+          {
+            "time_us": 0,
+            "event": "enqueue",
+            "msg_id": 0,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 552,
+            "cum_tx_wire_bytes": 0,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 0,
+            "event": "enqueue",
+            "msg_id": 0,
+            "pkt_idx": 1,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 1104,
+            "cum_tx_wire_bytes": 0,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 0,
+            "event": "enqueue",
+            "msg_id": 0,
+            "pkt_idx": 2,
+            "payload_bytes": 376,
+            "wire_bytes": 416,
+            "queue_bytes_after": 1520,
+            "cum_tx_wire_bytes": 0,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 0,
+            "event": "tx_start",
+            "msg_id": 0,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 968,
+            "cum_tx_wire_bytes": 552,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 5000,
+            "event": "enqueue",
+            "msg_id": 1,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 1520,
+            "cum_tx_wire_bytes": 552,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 5000,
+            "event": "enqueue",
+            "msg_id": 1,
+            "pkt_idx": 1,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 2072,
+            "cum_tx_wire_bytes": 552,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 10000,
+            "event": "enqueue",
+            "msg_id": 2,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 2624,
+            "cum_tx_wire_bytes": 552,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 10000,
+            "event": "queue_drop",
+            "msg_id": 2,
+            "pkt_idx": 1,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 2624,
+            "cum_tx_wire_bytes": 552,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 10000,
+            "event": "queue_drop",
+            "msg_id": 2,
+            "pkt_idx": 2,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 2624,
+            "cum_tx_wire_bytes": 552,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 10000,
+            "event": "queue_drop",
+            "msg_id": 2,
+            "pkt_idx": 3,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 2624,
+            "cum_tx_wire_bytes": 552,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 34500,
+            "event": "tx_start",
+            "msg_id": 0,
+            "pkt_idx": 1,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 2072,
+            "cum_tx_wire_bytes": 1104,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 69000,
+            "event": "tx_start",
+            "msg_id": 0,
+            "pkt_idx": 2,
+            "payload_bytes": 376,
+            "wire_bytes": 416,
+            "queue_bytes_after": 1656,
+            "cum_tx_wire_bytes": 1520,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 95000,
+            "event": "tx_start",
+            "msg_id": 1,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 1104,
+            "cum_tx_wire_bytes": 2072,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 129500,
+            "event": "tx_start",
+            "msg_id": 1,
+            "pkt_idx": 1,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 552,
+            "cum_tx_wire_bytes": 2624,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 164000,
+            "event": "tx_start",
+            "msg_id": 2,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 284500,
+            "event": "channel_drop",
+            "msg_id": 0,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 0,
+            "cum_rx_payload_bytes": 0
+          },
+          {
+            "time_us": 319000,
+            "event": "arrive",
+            "msg_id": 0,
+            "pkt_idx": 1,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 552,
+            "cum_rx_payload_bytes": 512
+          },
+          {
+            "time_us": 345000,
+            "event": "arrive",
+            "msg_id": 0,
+            "pkt_idx": 2,
+            "payload_bytes": 376,
+            "wire_bytes": 416,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 968,
+            "cum_rx_payload_bytes": 888
+          },
+          {
+            "time_us": 379500,
+            "event": "arrive",
+            "msg_id": 1,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 1520,
+            "cum_rx_payload_bytes": 1400
+          },
+          {
+            "time_us": 414000,
+            "event": "arrive",
+            "msg_id": 1,
+            "pkt_idx": 1,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 2072,
+            "cum_rx_payload_bytes": 1912
+          },
+          {
+            "time_us": 414000,
+            "event": "reassemble",
+            "msg_id": 1,
+            "pkt_idx": null,
+            "payload_bytes": 1024,
+            "wire_bytes": 0,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 2072,
+            "cum_rx_payload_bytes": 1912
+          },
+          {
+            "time_us": 448500,
+            "event": "channel_drop",
+            "msg_id": 2,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 2072,
+            "cum_rx_payload_bytes": 1912
+          },
+          {
+            "time_us": 500000,
+            "event": "enqueue",
+            "msg_id": 3,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 552,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 2072,
+            "cum_rx_payload_bytes": 1912
+          },
+          {
+            "time_us": 500000,
+            "event": "enqueue",
+            "msg_id": 3,
+            "pkt_idx": 1,
+            "payload_bytes": 388,
+            "wire_bytes": 428,
+            "queue_bytes_after": 980,
+            "cum_tx_wire_bytes": 3176,
+            "cum_rx_wire_bytes": 2072,
+            "cum_rx_payload_bytes": 1912
+          },
+          {
+            "time_us": 500000,
+            "event": "tx_start",
+            "msg_id": 3,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 428,
+            "cum_tx_wire_bytes": 3728,
+            "cum_rx_wire_bytes": 2072,
+            "cum_rx_payload_bytes": 1912
+          },
+          {
+            "time_us": 534500,
+            "event": "tx_start",
+            "msg_id": 3,
+            "pkt_idx": 1,
+            "payload_bytes": 388,
+            "wire_bytes": 428,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 4156,
+            "cum_rx_wire_bytes": 2072,
+            "cum_rx_payload_bytes": 1912
+          },
+          {
+            "time_us": 784500,
+            "event": "arrive",
+            "msg_id": 3,
+            "pkt_idx": 0,
+            "payload_bytes": 512,
+            "wire_bytes": 552,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 4156,
+            "cum_rx_wire_bytes": 2624,
+            "cum_rx_payload_bytes": 2424
+          },
+          {
+            "time_us": 811250,
+            "event": "arrive",
+            "msg_id": 3,
+            "pkt_idx": 1,
+            "payload_bytes": 388,
+            "wire_bytes": 428,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 4156,
+            "cum_rx_wire_bytes": 3052,
+            "cum_rx_payload_bytes": 2812
+          },
+          {
+            "time_us": 811250,
+            "event": "reassemble",
+            "msg_id": 3,
+            "pkt_idx": null,
+            "payload_bytes": 900,
+            "wire_bytes": 0,
+            "queue_bytes_after": 0,
+            "cum_tx_wire_bytes": 4156,
+            "cum_rx_wire_bytes": 3052,
+            "cum_rx_payload_bytes": 2812
+          }
+        ]
+      },
+      "loss_validation": {
+        "seed": 20261223,
+        "target_loss_ppm": 100000,
+        "zero_loss_channel_drops": 0,
+        "zero_loss_non_overflow_all_reassembled": true,
+        "sweep_packets": 1000,
+        "sweep_dropped": 100,
+        "sweep_empirical_loss_ppm": 100000,
+        "sweep_within_3sigma_band": true,
+        "repeat_run_identical": true
+      },
+      "passed": true
+    }
+  },
+  "all_passed": true
+}

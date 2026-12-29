@@ -1,0 +1,22 @@
+{
+  "name": "nearnet-orbit-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nearnet interactive orbital discrete-event research dashboard",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/main.ts --bundle --sourcemap --format=esm --target=es2020 --outfile=dist/app.js && esbuild src/styles.css --bundle --outfile=dist/app.css",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "test": "node src/run-tests.mjs && node architecture_test.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^5.7.2"
+  }
+}

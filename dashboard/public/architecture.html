@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20width=%2232%22%20height=%2232%22%20viewBox=%220%200%2032%2032%22%3E%3Cpath%20fill=%22%23E95226%22%20d=%22M3.05%2020.65A12.5%2012.5%200%200%201%2021.62%206.40Q10.5%2010%203.05%2020.65Z%22/%3E%3Cpath%20fill=%22%23152139%22%20d=%22M4.17%2023.25Q11%2012%2024.14%208.48A12.5%2012.5%200%200%201%204.17%2023.25Z%22/%3E%3Ccircle%20fill=%22%23152139%22%20cx=%2227%22%20cy=%225.8%22%20r=%223.05%22/%3E%3C/svg%3E"/>
+    <title>How Nearnet works · Architecture explorer</title>
+    <link rel="stylesheet" href="/architecture.css" />
+    <script type="module" src="/architecture.js"></script>
+    <link rel="stylesheet" href="/demo-guide.css" />
+    <script type="module" src="/demo-guide.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="/" class="brand"
+          ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <path fill="#E95226" d="M3.05 20.65A12.5 12.5 0 0 1 21.62 6.40Q10.5 10 3.05 20.65Z"/>
+            <path fill="#152139" d="M4.17 23.25Q11 12 24.14 8.48A12.5 12.5 0 0 1 4.17 23.25Z"/>
+            <circle fill="#152139" cx="27" cy="5.8" r="3.05"/>
+          </svg>
+          Nearnet</a
+        ><span>Architecture explorer</span
+        ><a href="/" class="back">Dashboard</a>
+        <button type="button" id="browser-demo" aria-haspopup="dialog">Browser demo</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <h1>How Nearnet works</h1>
+      <p class="intro">
+        Choose a question and press Play, or select a component to see what it
+        sends and receives.
+      </p>
+      <nav id="views" aria-label="Explore a system"></nav>
+      <div class="layout">
+        <section aria-label="Guided walkthrough">
+          <div class="picker">
+            <select id="scenario" aria-label="Choose a question"></select
+            ><span id="view-note"></span>
+          </div>
+          <div class="map">
+            <div id="orbit-ribbon" class="orbit-ribbon" hidden aria-hidden="true">
+              <span class="ribbon-title">Contact windows</span>
+              <div class="ribbon-track">
+                <span class="win win-a">Window 1</span>
+                <span class="win-gap win-gap-a">Occulted</span>
+                <span class="win win-b">Relay pass</span>
+                <span class="win-gap">Gap</span>
+                <span class="win win-c">Window 2</span>
+              </div>
+              <span id="orbit-ribbon-state" class="ribbon-state">Closed</span>
+            </div>
+            <div
+              id="diagram"
+              role="group"
+              aria-label="Select a component to inspect it"
+            ></div>
+            <div id="key">
+              <span>Current step</span><span>Other connections</span
+              ><small>Illustration · time compressed</small>
+            </div>
+          </div>
+          <div class="transport">
+            <button id="play">Play</button>
+            <button id="restart" title="Restart" aria-label="Restart">↺</button>
+            <button
+              id="previous"
+              title="Previous step"
+              aria-label="Previous step"
+            >
+              ←
+            </button>
+            <div id="progress" role="group" aria-label="Jump to step"></div>
+            <button id="next" title="Next step" aria-label="Next step">
+              →
+            </button>
+            <select id="speed" aria-label="Playback speed">
+              <option value=".5">½×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+          <div id="caption" aria-live="polite" aria-atomic="true">
+            <div id="counter"></div>
+            <h2 id="route"></h2>
+            <p id="step"></p>
+            <dl id="status"></dl>
+          </div>
+          <div id="experiment" hidden>
+            <button id="simulate">Run a local comparison</button>
+            <div id="evidence" role="status">
+              Run the Earth–Mars scenario locally to see the same request under
+              four policies.
+            </div>
+          </div>
+        </section>
+        <aside aria-label="Component details">
+          <div class="asideHead">
+            <label for="depth">Detail level</label
+            ><select id="depth">
+              <option>Summary</option>
+              <option>Details</option>
+              <option>Source</option>
+            </select>
+          </div>
+          <div id="inspector" aria-live="polite"></div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

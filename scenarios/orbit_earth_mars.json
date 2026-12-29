@@ -1,0 +1,251 @@
+{
+  "name": "Earth-Mars Solar Conjunction & L4 Relay",
+  "description": "2026-Jan-01 TDB epoch (ecliptic J2000) near Mars solar conjunction. Direct Earth-Mars links face planetary rotation horizon limits and solar-corona blackout, while an L4 optical relay and Mars Relay Orbiter provide scheduled store-and-forward detours.",
+  "epoch_iso": "2026-01-01T00:00:00Z",
+  "seed": 1,
+  "duration_s": 86400,
+  "contact_step_s": 120,
+  "trajectory_samples": 180,
+  "bodies": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "parent": null,
+      "radius_km": 695700.0,
+      "occult_radius_km": 4800000.0,
+      "rotation_period_s": 2192832.0,
+      "prime_meridian_deg": 0.0,
+      "obliquity_deg": 0.0,
+      "color": "#ffd54f",
+      "orbit": null
+    },
+    {
+      "id": "earth",
+      "name": "Earth",
+      "parent": "sun",
+      "radius_km": 6371.0,
+      "occult_radius_km": 6371.0,
+      "rotation_period_s": 86164.1,
+      "prime_meridian_deg": 100.46,
+      "obliquity_deg": 23.44,
+      "color": "#4da6ff",
+      "orbit": {
+        "semi_major_axis_km": 149477430.1325314,
+        "eccentricity": 0.01591429536350342,
+        "inclination_deg": 0.003549055731418342,
+        "raan_deg": 177.6179030721728,
+        "arg_periapsis_deg": 286.3568704502947,
+        "mean_anomaly_deg": 356.3524337712979,
+        "mu_km3_s2": 132712838641.71489
+      }
+    },
+    {
+      "id": "moon",
+      "name": "Moon",
+      "parent": "earth",
+      "radius_km": 1737.4,
+      "occult_radius_km": 1737.4,
+      "rotation_period_s": 2360591.5,
+      "prime_meridian_deg": 0.0,
+      "obliquity_deg": 6.68,
+      "color": "#cfd8dc",
+      "orbit": {
+        "semi_major_axis_km": 384468.8281472882,
+        "eccentricity": 0.06293561497195871,
+        "inclination_deg": 5.059611621985408,
+        "raan_deg": 340.5845982761508,
+        "arg_periapsis_deg": 101.0339102065899,
+        "mean_anomaly_deg": 346.5525015153548,
+        "mu_km3_s2": 403503.23562548013
+      }
+    },
+    {
+      "id": "mars",
+      "name": "Mars",
+      "parent": "sun",
+      "radius_km": 3389.5,
+      "occult_radius_km": 3389.5,
+      "rotation_period_s": 88642.68,
+      "prime_meridian_deg": 176.63,
+      "obliquity_deg": 25.19,
+      "color": "#ff7043",
+      "orbit": {
+        "semi_major_axis_km": 227941421.6480371,
+        "eccentricity": 0.09348461380205672,
+        "inclination_deg": 1.847490422989131,
+        "raan_deg": 49.48317173608726,
+        "arg_periapsis_deg": 286.6231771776422,
+        "mean_anomaly_deg": 315.8219093418334,
+        "mu_km3_s2": 132712482869.65425
+      }
+    }
+  ],
+  "stations": [
+    {
+      "id": "dsn_goldstone",
+      "name": "DSN Goldstone",
+      "role": "authority",
+      "kind": "surface",
+      "body": "earth",
+      "lat_deg": 35.4267,
+      "lon_deg": -116.89,
+      "alt_km": 1.0,
+      "cache_bytes": 134217728,
+      "color": "#38bdf8"
+    },
+    {
+      "id": "dsn_madrid",
+      "name": "DSN Madrid",
+      "role": "relay",
+      "kind": "surface",
+      "body": "earth",
+      "lat_deg": 40.4314,
+      "lon_deg": -4.248,
+      "alt_km": 0.8,
+      "cache_bytes": 67108864,
+      "color": "#60a5fa"
+    },
+    {
+      "id": "l4_relay",
+      "name": "Sun-Earth L4 Optical Relay",
+      "role": "relay",
+      "kind": "orbit",
+      "parent": "sun",
+      "orbit": {
+        "semi_major_axis_km": 149477430.1325314,
+        "eccentricity": 0.01591429536350342,
+        "inclination_deg": 0.003549055731418342,
+        "raan_deg": 177.6179030721728,
+        "arg_periapsis_deg": 286.3568704502947,
+        "mean_anomaly_deg": 56.3524337712979,
+        "mu_km3_s2": 132712440018.0
+      },
+      "cache_bytes": 67108864,
+      "color": "#facc15"
+    },
+    {
+      "id": "mro_orbiter",
+      "name": "Mars Relay Orbiter",
+      "role": "relay",
+      "kind": "orbit",
+      "parent": "mars",
+      "orbit": {
+        "semi_major_axis_km": 9400.0,
+        "eccentricity": 0.02,
+        "inclination_deg": 75.0,
+        "raan_deg": 20.0,
+        "arg_periapsis_deg": 0.0,
+        "mean_anomaly_deg": 40.0,
+        "mu_km3_s2": 42828.37
+      },
+      "cache_bytes": 33554432,
+      "color": "#fb923c"
+    },
+    {
+      "id": "jezero_base",
+      "name": "Mars Surface Terminal (Jezero)",
+      "role": "client",
+      "kind": "surface",
+      "body": "mars",
+      "lat_deg": 18.38,
+      "lon_deg": 77.58,
+      "alt_km": 0.0,
+      "cache_bytes": 67108864,
+      "color": "#f43f5e"
+    }
+  ],
+  "links": [
+    {
+      "id": "dsn_backbone",
+      "from": "dsn_goldstone",
+      "to": "dsn_madrid",
+      "bps": 100000000,
+      "bidirectional": true,
+      "min_elevation_deg": -90.0
+    },
+    {
+      "id": "direct_mars_goldstone",
+      "from": "jezero_base",
+      "to": "dsn_goldstone",
+      "bps": 512000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "mars_prox_mro",
+      "from": "jezero_base",
+      "to": "mro_orbiter",
+      "bps": 4000000,
+      "bidirectional": true,
+      "min_elevation_deg": 8.0
+    },
+    {
+      "id": "mro_to_l4",
+      "from": "mro_orbiter",
+      "to": "l4_relay",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 0.0
+    },
+    {
+      "id": "l4_to_goldstone",
+      "from": "l4_relay",
+      "to": "dsn_goldstone",
+      "bps": 8000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "l4_to_madrid",
+      "from": "l4_relay",
+      "to": "dsn_madrid",
+      "bps": 8000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    }
+  ],
+  "populations": [
+    {
+      "id": "cacheable_reads",
+      "name": "Cacheable Reference Reads",
+      "source_station": "jezero_base",
+      "destination_station": "dsn_goldstone",
+      "request_count": 36,
+      "req_bytes": 2048,
+      "resp_bytes": 262144,
+      "write_fraction": 0.1,
+      "cacheable_fraction": 0.85,
+      "catalog_size": 8,
+      "ttl_s": 28800,
+      "deadline_s": 43200,
+      "start_offset_s": 600,
+      "window_s": 72000
+    },
+    {
+      "id": "authoritative_writes",
+      "name": "Authoritative Writes & Live Reads",
+      "source_station": "jezero_base",
+      "destination_station": "dsn_goldstone",
+      "request_count": 20,
+      "req_bytes": 524288,
+      "resp_bytes": 16384,
+      "write_fraction": 0.6,
+      "cacheable_fraction": 0.2,
+      "catalog_size": 10,
+      "ttl_s": 7200,
+      "deadline_s": 43200,
+      "start_offset_s": 1200,
+      "window_s": 72000
+    }
+  ],
+  "outages": [
+    {
+      "id": "out_solar_conj_1",
+      "link_id": "direct_mars_goldstone",
+      "start_s": 54000,
+      "end_s": 61200,
+      "reason": "solar_conjunction_scintillation"
+    }
+  ],
+  "edits": []
+}

@@ -1,0 +1,118 @@
+\section{Three Operational Modes and Authority Analysis}
+\label{sec:modes}
+
+A gateway may carry a request without permission to read or store the response. The three modes differ in who can keep a copy and who can answer when the link closes.
+
+\subsection{The Three Operational Modes}
+\label{sec:three-modes}
+
+\paragraph{Mode 1: Direct Opaque Tunneling (\code{gate}).}
+The browser sends an HTTP \code{CONNECT} request for an allowlisted authority~\citep{rfc9110}. Each gateway opens a separate TCP connection to its next hop. In the browser tests, TLS 1.3 runs end to end between the client and origin~\citep{rfc8446}. The gateways see the requested authority, neighboring addresses, timing and byte counts. They relay the encrypted stream without origin keys. The tunnel grants no right to mirror content. The browser can reuse eligible cached responses during a partition. An unpredictable private read that requires new information from the origin must wait for connectivity.
+
+\paragraph{Mode 2: Optional Endpoint Assistance.}
+An individual user enables local prediction in the fixture browser. The endpoint follows eligible public document links into its own HTTP cache and leaves credentials, history and predictions on the device. The live demo uses a conservative link allowlist. The regional study tests a separate synthetic next-object predictor. Unmodified sites can benefit only where existing directives and request isolation allow reuse. Compare prediction with the same browser cache with prediction disabled. Plain cache hits belong to the browser. Every speculative transfer spends capacity even if the user never follows the link.
+
+\paragraph{Mode 3: Authorized Local Replication and Independent Local Services (\code{vault}, \code{near}, \code{local}).}
+To achieve sub-second interactive completion across interplanetary light times and partitions, Mode 3 combines two locally authoritative mechanisms:
+\begin{enumerate}
+  \item \textbf{Authorized local replicas (\code{vault} / \code{near}).} Publishers explicitly export public or audience-scoped content inside Ed25519-signed bundles carrying a canonical snapshot identity, issuance timestamp, hard expiry timestamp, audience tag, and content suitable for local search. Replicas check the signature, publisher scope, resource version, cache policy and revocation status at ingest. At lookup they check the audience, freshness, revocations and \code{Vary} values against the request.
+  \item \textbf{Independent local services (\code{local} / \code{service}).} Applications provisioned with independent regional state and write authority (local telemetry dashboards, local directories, local messaging) execute completely inside the regional cell in local latency ($\approx 25\,\text{ms}$), remaining unaffected by interplanetary outages until an external dependency expires.
+\end{enumerate}
+
+\paragraph{Carriage across contacts.}
+Durable forwarding is a transport comparison across these authority boundaries. A delay-tolerant application can submit a public export to a peer for eventual delivery. Signed archives use the carriage profile. Neither makes an ordinary synchronous browser request survive an expired socket. A custody acknowledgment cannot confirm an application write.
+
+\subsection{Component Visibility and Authority}
+\label{sec:authority}
+
+Table~\ref{tab:authority} lists the permissions of each component and the observations that would show a violation.
+
+\begin{table*}[t]
+\centering
+\caption{Permissions, resource limits and tests for violations.}
+\label{tab:authority}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}L{2.5cm}L{3.1cm}L{4.3cm}Y@{}}
+\toprule
+\textbf{Actor} & \textbf{Visibility} & \textbf{Authority and Input} & \textbf{Budget and Falsifier} \\
+\midrule
+Unchanged HTTPS origin & Requests, credentials, apparent egress, own state & Issues HTTP directives and confirms authoritative writes. Zero implicit mirror grant. & Fresh unpredictable response costs $\ge 1$ return light time from generation. Observing a fresh unpredictable nonce sooner rejects isolation. \\
+\addlinespace
+Forwarder (\code{gate}, \code{peer}) & Destination authority, timing, frame lengths, neighbor links & Local route ACL, pinned peer identities, known contacts only. Carries opaque TLS via \code{CONNECT} or validated public exports. & Queue bytes, delay, and link energy. Zero fresh offline hits on opaque tunnels. Scheduled carriage rescues delay-tolerant tasks post-outage. \\
+\addlinespace
+Client browser & Own partition, private cache, visited links & HTTP cache and optional prefetching of allowlisted public links. & Storage and speculative bytes. A speculative transfer may go unused. Never pools histories across principals. \\
+\addlinespace
+Authorized replica (\code{vault}) & Signed publisher exports and local queries & Explicit Ed25519 time-bounded audience and storage grant. Separate snapshot identity, index, and update/revocation feed. Distinct \code{reach}, \code{store}, \code{serve}, \code{forward} ACLs. & Charges seed, index, refresh, and retention bytes. Raises early completions before partitions, degrades under short-TTL energy churn. Delta/dedup save bytes only across shared versions. \\
+\addlinespace
+Local service & Local regional state & Independent provisioning and local write authority. & Local compute and storage. Unchanged by interplanetary outage until a local dependency expires. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Four-Verb Access Control, Privacy Isolation, and Revocation}
+\label{sec:privacy-revocation}
+
+Ad-hoc delay-tolerant caches often conflate network reachability with permission to store, serve, or forward content.
+Nearnet separates those permissions into four access-control verbs in \code{src/vault/\{model,policy,store\}.rs}:
+\begin{itemize}
+  \item \code{reach}: permission to contact or tunnel toward an origin.
+  \item \code{store}: permission for a regional vault to persist an exported item on disk.
+  \item \code{serve}: permission to return a stored item to a specific local audience (allowing a relay or staging node to store and forward without serving locally).
+  \item \code{forward}: permission to relay an authorized export onward to federated peers.
+\end{itemize}
+Rules default to denial. Among matching rules, a rule dominates another if it is at least as specific in origin, audience and path prefix, and more specific in one of them. All undominated matches must allow the operation. A path prefix matches only at a segment boundary.
+
+\paragraph{Privacy and Shareability Enforcement.}
+At both the archive layer (\code{vault}) and the federation layer (\code{peer}), privacy isolation is enforced structurally:
+\begin{enumerate}
+  \item \textbf{Public content only.} The archive excludes private principals, online-only material, forbidden cache directives and unsupported variants. A publisher that mislabels confidential bytes as public can still disclose them.
+  \item \textbf{Representation selection.} The archive compares approved header names case-insensitively and requires exact trimmed values. A missing, ambiguous or unequal selector fails. Headerless search excludes keyed variants.
+  \item \textbf{Public-export gating in federation.} Every inbound federation \code{PublishItem} must declare \code{classification == "public\_export"} and \code{export\_grant == true}. Items lacking either predicate are rejected immediately with \code{non\_public\_export} and counted in \code{non\_public\_blocked}.
+  \item \textbf{Per-user reuse.} The pilot relies on Firefox cache isolation. The interactive test browser tests a second disposable profile. The simulation keeps endpoint entries in distinct user namespaces. No central browsing history trains the predictor.
+\end{enumerate}
+
+\paragraph{Cryptographic Signatures, Replay Watermarks, Revocation, and Clock Uncertainty.}
+Bundles and revocations are signed with Ed25519~\citep{rfc8032} via \code{ring} using explicit null-terminated domain separation tags (\code{nearnet-bundle-v1\textbackslash 0} and \code{nearnet-revocation-v1\textbackslash 0}) over canonical JSON payloads.
+Every publisher record binds a public key to an explicit set of \code{allowed\_origins}, blocking cross-origin forgery by a rogue trusted key.
+The vault accepts unseen revocations out of order and tracks bundle versions by normalized origin and path. An update to one resource cannot block an older update to an unrelated resource. SQLite transactions preserve replay records and version watermarks across restarts.
+
+Signed revocations target a bundle by \code{revoke\_bundle\_id}, a path by \code{revoke\_path} (the two selectors may be combined as a union), or earlier versions of the origin by \code{revoke\_before\_version} (which must be the sole target), invalidating matching copies when the vault applies the record, even before their signed \code{expires\_at} timestamp (surfaced as \code{revoked} / HTTP 410 in the archive gateway) and rejecting subsequent ingest attempts for revoked bundles.
+Clock uncertainty $\delta_{\text{clk}}$ is enforced conservatively with fail-closed results: ingest rejects a bundle whenever $t + \delta_{\text{clk}} \ge \text{expires\_at}$ or $\text{issued\_at} > t + \delta_{\text{clk}}$ (\code{future\_grant\_rejected}), and query rejects an item whenever $t + \delta_{\text{clk}} \ge \text{eff\_expires\_at}$ or $t - \delta_{\text{clk}} < \text{issued\_at}$ (or $t - \delta_{\text{clk}} < \text{revalidated\_at}$).
+The vault checks time at lookup. It does not reserve time for delivery to the browser. The trusted HTTPS adapter may refresh a non-varying snapshot after a matching \code{304 Not Modified} with unchanged cache policy. A missing or changed policy or a new variant selector evicts the item. Revalidation never extends the signed grant.
+
+\paragraph{Action State Machine for Writes Under Partitions.}
+To prevent silent double execution or false confirmation of remote mutations during outages, \code{vault} maintains a persistent action journal (\code{ActionRecord}) with strictly validated transitions:
+\begin{equation}
+  \mathsf{Queued} \to \mathsf{InFlight} \to
+  \begin{cases}
+  \mathsf{Confirmed}\\
+  \mathsf{Uncertain}\\
+  \mathsf{Conflict}\\
+  \mathsf{Rejected}
+  \end{cases}
+  \label{eq:action-fsm}
+\end{equation}
+A queued intent may also transition directly to $\mathsf{Rejected}$ before dispatch; an $\mathsf{Uncertain}$ action may transition to $\mathsf{InFlight}$, $\mathsf{Confirmed}$, $\mathsf{Conflict}$, or $\mathsf{Rejected}$ during reconciliation; and $\mathsf{Confirmed}$ accepts idempotent self-transitions.
+The console persists an intent before dispatch. Its ID binds the destination, payload and expected revision. The Earth fixture commits the change and receipt in a single SQLite transaction. A lost reply leaves the client uncertain. After a restart, the console submits a read-only status query for each dispatched ID and requires a matching receipt with positive sequence and revision. An unknown ID stays unresolved, including when a crash occurred between recording dispatch and sending the request. A generic origin may lack both deduplication and a status endpoint. An opaque gateway cannot resolve that ambiguity.
+
+\subsection{Decentralized Federation Trust Model and Residual Risks}
+\label{sec:threat-residual}
+
+In deep space, reliance on a single Earth-bound Certificate Authority (CA) or global directory creates a single point of failure during solar conjunctions or operator outages.
+Nearnet's federation daemon (\code{peer}) enforces mutual TLS 1.3 (\code{rustls} 0.23 with \code{ring}) using out-of-band per-peer pinned leaf certificate DER bytes (\code{TlsTrustState}).
+A certificate mapped ambiguously to more than one \code{peer\_id} is rejected automatically.
+Peers rotate credentials through an overlap window via live configuration reload (\code{DynamicIdentityResolver}) without restarting daemons or contacting a central registry. The peer verifier treats a pin as valid until removed, independent of the X.509 calendar interval. Operators must retire pins explicitly. Browser TLS retains its normal validity checks.
+Every forwarded envelope records its full hop \code{path}. Inbound validation enforces \code{path[0] == origin}, \code{path.last() == auth\_peer\_id}, loop freedom (\code{self\_node\_id} absent and no duplicate hops), \code{1 <= hop\_limit <= 16}, and explicit per-peer import/export route ACLs.
+Transport withdrawals may evict publications. Publisher revocations travel as signed records inside publications and remain subject to finite queues. Loss of an update can delay enforcement until expiry.
+
+\paragraph{Residual Risks.}
+Five residual risks remain inherent to the physical and protocol model and must be managed operationally:
+\begin{enumerate}
+  \item \textbf{Metadata exposure to forwarders.} Opaque \code{CONNECT} tunnels hide HTTP headers and bodies, while destination authority names, connection cadence, and payload byte sizes remain visible to forwarding gateways.
+  \item \textbf{Revocation propagation lag across light time and partitions.} A signed revocation cannot take effect in a remote region until a causal path delivers it. Bounding exposure requires matching publisher grant lifetimes $\Delta_{\text{ttl}}$ to acceptable revocation risk.
+  \item \textbf{Clock drift and availability trade-off.} Setting $\delta_{\text{clk}}$ too large causes conservative \code{uncertain\_clock} refusals near grant boundaries. Underestimating oscillator drift risks serving briefly expired content.
+  \item \textbf{Queue starvation under non-revocation floods.} Per-peer bounded queues drop excess publishes when saturated, requiring upstream admission control and per-route prioritization in production deployments.
+  \item \textbf{Unsigned origin transit metadata.} While \code{vault} verifies Ed25519 signatures end-to-end, standalone federation \code{peer} hop paths rely on hop-by-hop mTLS authentication of adjacent peers. A compromised intermediate relay could misreport earlier hops unless end-to-end signed bundles are carried inside the federation payload (evaluated via the signed peer-to-vault \code{carriage} harness in Section~\ref{sec:eval-privacy}).
+\end{enumerate}

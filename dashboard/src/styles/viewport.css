@@ -1,0 +1,462 @@
+/* Scenario identity and projection controls */
+#secObservatory { border: 0; background: transparent; border-radius: 0; }
+.nn-scenario-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+#scenarioName {
+  font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -.028em;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+.nn-meta-line { color: var(--nn-ink-muted); font-size: .88rem; }
+.nn-segmented {
+  display: flex;
+  padding: 3px;
+  background: var(--nn-surface);
+  border: 1px solid var(--nn-rule);
+  border-radius: 9px;
+}
+.nn-seg-btn {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--nn-ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 34px;
+  padding: 5px 14px;
+}
+.nn-seg-btn:hover { background: var(--nn-inset); }
+.nn-seg-btn.is-active { background: var(--nn-ink); color: var(--nn-surface); }
+.nn-seg-btn:focus-visible { outline: 2px solid var(--nn-rust); }
+#simError {
+  background: var(--nn-callout-err-bg);
+  padding: 12px;
+  color: var(--nn-rust-dark);
+  overflow-wrap: anywhere;
+}
+.nn-viewport-wrap, .nn-2d-panel { border-radius: 14px 14px 0 0; }
+.nn-playback-bar { border-radius: 0 0 14px 14px; }
+.nn-play-btn::before {
+  content: "";
+  border-block: 6px solid transparent;
+  border-left: 9px solid currentColor;
+  margin-right: 3px;
+}
+.nn-play-btn[aria-pressed=true]::before {
+  width: 9px;
+  height: 12px;
+  border: 0;
+  border-inline: 3px solid currentColor;
+}
+
+/* Atmospheric Dark Space Canvas */
+.nn-viewport-wrap {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  background: radial-gradient(ellipse at 50% 48%, #1b3051 0%, #091328 72%, #07090d 100%);
+  overflow: hidden;
+}
+
+#viewport3d {
+  width: 100%;
+  grid-column: 1/-1;
+  grid-row: 2;
+  min-width: 0;
+  height: clamp(350px, 47vh, 700px);
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#viewport3d:active {
+  cursor: grabbing;
+}
+
+.nn-canvas-hud {
+  grid-row: 1;
+  margin-left: 14px;
+  pointer-events: none;
+  padding: 6px 0;
+  color: #c7d6ed;
+  font-family: var(--nn-font-mono);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+
+}
+
+.nn-hud-clock {
+  color: #f7faff;
+  font-weight: 600;
+}
+
+.nn-hud-sep {
+  color: #8eabc9;
+}
+
+.nn-canvas-tools {
+  grid-row: 1;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: flex-end;
+
+}
+
+.nn-dark-select,
+.nn-dark-btn {
+  background-color: #1c304c;
+  border: 1px solid rgba(232, 226, 214, 0.18);
+  color: #ece7df;
+  font-size: 0.76rem;
+  min-height: 32px;
+  padding: 0.22rem 0.6rem;
+  border-radius: 5px;
+
+}
+
+.nn-dark-select {
+  width: 158px;
+  color-scheme: dark;
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e6efff' stroke-width='2' d='m3 6 5 5 5-5'/%3e%3c/svg%3e");
+  padding-right: 1.8rem;
+}
+
+.nn-dark-btn:hover,
+.nn-dark-btn:focus-visible,
+.nn-dark-select:focus {
+  background-color: rgba(29, 36, 48, 0.94);
+  border-color: rgba(232, 226, 214, 0.42);
+  color: #fff;
+  box-shadow: none;
+}
+
+.nn-canvas-footer {
+  grid-column: 1/-1;
+  padding: 10px 16px;
+  border-top: 1px solid #ffffff20;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nn-canvas-legend,
+.nn-canvas-selection {
+  color: #c9d7ec;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.nn-canvas-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.nn-canvas-selection {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.nn-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+/* Integrated Playback Bar */
+.nn-playback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.15rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--nn-surface);
+  border-top: 1px solid var(--nn-rule);
+}
+
+.nn-transport-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nn-play-btn {
+  min-width: 78px;
+}
+
+.nn-speed-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.25rem;
+}
+
+.nn-scrubber-group {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: 1 1 260px;
+}
+
+.nn-scrubber {
+  accent-color: var(--nn-rust);
+  cursor: pointer;
+}
+
+.nn-scrubber::-webkit-slider-thumb {
+  background-color: var(--nn-rust);
+}
+
+.nn-scrubber::-moz-range-thumb {
+  background-color: var(--nn-rust);
+  border: none;
+}
+
+.nn-time-readout {
+  font-family: var(--nn-font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--nn-ink);
+  white-space: nowrap;
+  min-width: 142px;
+  text-align: right;
+}
+
+/* 2D Accessible Panel */
+.nn-2d-panel {
+  padding: 1.2rem 1.35rem;
+  background-color: var(--nn-surface);
+}
+
+.nn-svg-frame {
+  background-color: var(--nn-space-bg);
+  border: 1px solid var(--nn-rule-strong);
+  border-radius: 6px;
+  padding: 0.35rem;
+}
+
+.nn-svg-node:focus {
+  outline: 2px solid #ffe48b;
+  outline-offset: 2px;
+}
+
+.nn-a11y-readout {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  background-color: var(--nn-inset);
+  border: 1px solid var(--nn-rule);
+  border-radius: 5px;
+  font-family: var(--nn-font-mono);
+  font-size: 0.76rem;
+  color: var(--nn-ink);
+}
+
+.nn-gantt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.nn-gantt-row {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+/* 2D Ecliptic SVG (colors come from tokens; geometry is set per frame) */
+.nn-svg-node {
+  cursor: pointer;
+}
+
+.nn-svg-node-outline {
+  stroke: var(--nn-space-node-outline);
+  stroke-width: 1;
+}
+
+.nn-svg-ring {
+  fill: none;
+  stroke: var(--nn-star);
+  stroke-opacity: 0.32;
+  stroke-dasharray: 3 4;
+}
+
+.nn-svg-link {
+  fill: none;
+}
+
+.nn-svg-link-up {
+  stroke: var(--nn-link-up);
+  stroke-width: 1.8;
+  opacity: 0.85;
+}
+
+.nn-svg-link-outage {
+  stroke: var(--nn-link-outage);
+  stroke-width: 1.1;
+  opacity: 0.45;
+  stroke-dasharray: 4 4;
+}
+
+.nn-svg-link-occluded {
+  stroke: var(--nn-link-occluded);
+  stroke-width: 1.1;
+  opacity: 0.45;
+  stroke-dasharray: 4 4;
+}
+
+.nn-svg-leader {
+  stroke: var(--nn-star);
+  stroke-opacity: 0.3;
+  stroke-width: 0.8;
+}
+
+.nn-svg-fill-sun {
+  fill: var(--nn-body-sun);
+}
+
+.nn-svg-fill-earth {
+  fill: var(--nn-body-earth);
+}
+
+.nn-svg-fill-mars {
+  fill: var(--nn-body-mars);
+}
+
+.nn-svg-fill-moon,
+.nn-svg-fill-body {
+  fill: var(--nn-body-moon);
+}
+
+.nn-svg-fill-authority {
+  fill: var(--nn-link-up);
+}
+
+.nn-svg-fill-client {
+  fill: var(--nn-role-client);
+}
+
+.nn-svg-fill-relay {
+  fill: var(--nn-role-relay);
+}
+
+.nn-svg-label-bg {
+  fill: var(--nn-svg-label-bg);
+}
+
+.nn-svg-label-text {
+  fill: var(--nn-svg-label-text);
+  font-size: 9.5px;
+  font-family: var(--nn-font-mono);
+}
+
+.nn-gantt-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--nn-left, 0%);
+  width: 2px;
+  background-color: var(--nn-ink);
+}
+
+.nn-table-scroll-sm {
+  max-height: 200px;
+}
+
+.nn-table-scroll-md {
+  max-height: 320px;
+}
+
+
+.nn-swatch-response { background: var(--nn-bundle-response); }
+.nn-canvas-legend .nn-swatch:is(.nn-swatch-active, .nn-swatch-occluded, .nn-swatch-outage) {
+  width: 16px;
+  height: 0;
+  border-radius: 0;
+  background: none;
+  border-top: 2px solid var(--nn-link-up);
+}
+.nn-canvas-legend .nn-swatch.nn-swatch-occluded { border-top: 2px dotted var(--nn-link-occluded); }
+.nn-canvas-legend .nn-swatch.nn-swatch-outage { border-top: 2px dashed var(--nn-link-outage); }
+
+#viewport3d:focus-visible { outline: 2px solid var(--nn-link-up); outline-offset:-2px; }
+.nn-dark-btn[aria-pressed="true"] { color:#bde4ff; border-color:#5688ad; }
+.nn-dark-btn[aria-pressed="false"] { background:transparent; color:#aebed0; }
+#cameraHelp { color:#bac9de; font-size:.77rem; }
+#hudSelection:empty { display:none; }
+#solarSection { display:flex; align-items:center; gap:10px; font-size:.8rem; color:#e3ecfb; }
+#solarSection svg { flex:none; }
+#solarCaption { color:#f3be82; }
+.nn-canvas-legend { gap:6px 12px; }
+@media(max-width:1390px) {
+  .nn-viewport-wrap { display:flex; flex-direction:column; }
+  .nn-canvas-hud { order:-2; padding:10px 0 0; }
+  .nn-canvas-tools { order:-1; justify-content:flex-start; }
+}
+@media(max-width:640px) {
+  #viewport3d { height:clamp(300px,40vh,420px); }
+  #solarSection {font-size:.75rem;}
+}
+#secObservatory:fullscreen {
+  display:flex;
+  flex-direction:column;
+  background:var(--nn-surface);
+  height:100dvh;
+  width:100vw;
+  overflow:auto;
+}
+#secObservatory:fullscreen .nn-scenario-heading {padding:10px 16px; margin:0;}
+#secObservatory:fullscreen #panel3d {display:flex; flex:1; flex-direction:column;}
+#secObservatory:fullscreen #viewport3d {flex:1 0 280px; height:0; order:1;}
+#secObservatory:fullscreen .nn-canvas-footer {order:2;}
+#secObservatory:fullscreen .nn-canvas-hud {margin-top:6px;}
+@media(max-width:480px) {
+  .nn-canvas-tools {display:grid; gap:6px;}
+  .nn-canvas-tools select,.nn-canvas-tools .btn-group {grid-column:span 2;width:100%;}
+  .nn-canvas-tools button {min-height:36px;}
+  #btnExpand {grid-column:3;grid-row:2;}
+  .nn-canvas-tools .btn-group {grid-row:2;grid-column:4/-1;}
+  .nn-canvas-tools {grid-template-columns:1fr 1fr auto auto;}
+  .nn-canvas-tools .btn-group button {padding-inline:7px;}
+  #solarSection svg {width:66px;}
+}
+
+@media(max-width:374px) {
+  .nn-canvas-tools {grid-template-columns:repeat(4,minmax(0,1fr));}
+  .nn-canvas-tools .btn-group {grid-row:3;grid-column:2/-1;}
+  #btnExpand {grid-row:3;grid-column:1;}
+  #btnOrbits, #btnLabels {grid-column:span 2;}
+}
+#solarSection {text-align:left; background:none; padding:0; border:0; line-height:1.4;}
+#solarCaption,.nn-inspect-sun {display:block;}
+.nn-inspect-sun {color:#9cdaff;}
+#solarSection:hover .nn-inspect-sun {text-decoration:underline;}
+#solarDetail {width:min(510px,94vw); padding:20px; border:1px solid #425470; border-radius:15px; background:#101b31; color:#e4eeff; font-size:.92rem;}
+#solarDetail::backdrop {background:rgb(3 10 24 / 65%);}
+#solarDetail form {float:right;}
+#solarDetail h3 {font-size:1.25rem; font-weight:650;}
+#solarDetail svg {display:block; width:100%; margin:0 auto 14px; background:#080f20; border-radius:8px; font-size:15px;}
+#solarRoute {color:#b4c7e0;}
+#solarDetail p:last-child {color:#b4c7e0; font-size:.84rem;}

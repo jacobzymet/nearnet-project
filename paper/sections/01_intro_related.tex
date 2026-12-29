@@ -1,0 +1,60 @@
+\section{Introduction}
+\label{sec:intro}
+
+Suppose a reader on Mars opens a page, follows a link and submits an edit. A browser might already have both pages. It cannot tell the reader whether a server on Earth accepted the edit until a reply arrives. The three actions share a network path but have different minimum completion times.
+
+At close opposition, light takes about 182\,s to travel 54.6 million km from Earth to Mars. I use 360\,s each way in the nominal experiment. At the January 2026 epoch in Section~\ref{sec:eval-ephem}, the distance reaches 360.6 million km, or 1,203\,s each way. Occultation, antenna visibility, weather and power limits can interrupt contact for hours.
+
+An encrypted tunnel carries traffic while a link is open. If a deadline falls before the earliest possible reply, a request can succeed only if a local service has authority to answer or a local copy is still fresh and authorized. An old copy may be useless even when every byte is available. The publisher may have limited its lifetime, or the request may require private information that the replica cannot hold.
+
+\subsection{Research Question}
+
+Which tasks can finish before their deadlines, and how much traffic and energy does that require? I compare direct forwarding, prediction in the browser and authorized replicas. Across different levels of demand, freshness limits, storage, congestion and outages, I track public and private reads, searches, writes, asynchronous jobs and local services separately.
+
+\subsection{Evidence}
+
+Section~\ref{sec:math} derives timing and freshness bounds and gives examples where prefetching or refreshing a copy reduces completion. Sections~\ref{sec:modes} and~\ref{sec:arch} describe which components can act on a request.
+
+I tested Firefox \nnfirefoxVer{} and the Rust processes on a local network. These runs cover gateway failures, peer authentication, archive delivery, revocation and lost acknowledgments. A separate comparison with JPL Horizons checks orbital positions.
+
+The regional simulation compares 12 policies in 13 scenarios using ten paired seeds and two regions. I use separate models for regions sharing a link and for routes that change with orbital motion. Section~\ref{sec:eval} reports the results and Section~\ref{sec:limits} discusses their limits.
+
+The tasks are synthetic. In one sensitivity test, English Wikipedia page views determine how often objects at different ranks are requested. I generate the objects, sizes, request order and task types independently of individual browsing histories.
+
+\section{Related Work and Protocol Context}
+\label{sec:related}
+
+Nearnet draws on four lines of work: Delay-Tolerant Networking (DTN), HTTP and TLS caching semantics, disconnected replication and predictive prefetching, and time-varying network models.
+
+\subsection{Delay-Tolerant Networking and Scheduled Space Routing}
+
+\citet{fall2003dtn} and the IETF DTN Architecture~\citep{rfc4838} introduced bundle-layer store-and-forward overlays for links with long propagation delays, asymmetric bandwidth, and intermittent contacts.
+Bundle Protocol Version 7 (BPv7)~\citep{rfc9171} defines endpoint identifiers, bundle lifetimes, fragmentation, and status reports, and BPSec~\citep{rfc9172} adds block-level integrity and confidentiality across untrusted relays.
+NASA's Interplanetary Overlay Network (ION) implements scheduled contact-based forwarding via Contact Graph Routing (CGR)~\citep{segui2013ion,araniti2015cgr}, computing earliest-arrival multi-hop paths over orbital contact plans.
+The European Space Agency has similarly evaluated DTN overlays across Earth Observation satellite constellations~\citep{esa2018eo}.
+
+BPv7 moves custody transfer to a separate encapsulation specification~\citep[Appendix A]{rfc9171}. Neither delivery reports nor block security establish permission to serve an offline copy or confirm an application write.
+Nearnet uses scheduled carriage and time-dependent CGR within an experimental application profile.
+I have not tested wire interoperability with NASA ION or BPv7 convergence layers.
+
+\subsection{Web Semantics, Transport Encryption, and Caching}
+
+HTTP Semantics~\citep{rfc9110} defines \code{CONNECT} tunneling (\S 9.3.6), letting a proxy carry an opaque byte stream to a named origin while preserving end-to-end encryption.
+HTTP Caching~\citep{rfc9111} defines freshness lifetimes, conditional revalidation (\code{ETag}, \code{304 Not Modified}), \code{Vary} selection, and storage restrictions. A shared cache must respect \code{no-store} and unqualified \code{private}. These directives alone cannot guarantee confidentiality.
+TLS 1.3~\citep{rfc8446} secures the inner session in one round trip, though a cold proxied fetch still requires sequential exchanges for TCP, proxy tunneling, TLS negotiation, and HTTP delivery.
+QUIC~\citep{rfc9000,rfc9001} integrates TLS 1.3 over UDP to cut handshake round trips, while idle timeouts and 0-RTT replay rules remain hazards for non-idempotent writes on long links.
+Nearnet's forwarding gateway (\code{gate}) carries opaque TCP tunnels and never initiates speculative writes.
+
+\subsection{Disconnected Operation, Prefetching, and Interplanetary Search}
+
+Coda~\citep{kistler1992coda} established hoarding before disconnection, local service while disconnected, and conflict-aware reintegration on reconnect.
+The CAP result~\citep{gilbert2002cap} proves that linearizable consistency and total availability cannot coexist across a partition, motivating an explicit split between authoritative remote writes and time-bounded local reads.
+\citet{padmanabhan1996prefetch} showed that predictive web prefetching trades spare link capacity for lower perceived latency on predictable trails while wasting bandwidth when speculation misses.
+In Nearnet, client-side prefetching stays isolated inside each user's browser partition so browsing histories are never pooled across principals.
+\citet{clarke2017mars} studied web search across Mars light times using TREC collections to measure search effort against transferred bytes.
+I broaden the evaluation to whole-task completion covering cryptographic authorization, expiry, private reads, remote write confirmation, asynchronous jobs, and energy and storage budgets, using disclosed synthetic workloads and a Wikipedia rank-weight sensitivity distribution.
+
+\subsection{Time-Varying Graphs and Ephemerides}
+
+\citet{casteigts2012tvg} unified dynamic and delay-tolerant topologies under the Time-Varying Graph (TVG) model with presence functions, latency functions, and temporal journeys.
+To check orbital geometry, I compare Nearnet's two-body Keplerian propagator against reference state vectors from NASA/JPL Horizons~\citep{giorgini1996horizons} and flag vector deviations above 5\%.

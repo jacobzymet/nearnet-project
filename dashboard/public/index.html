@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20width=%2232%22%20height=%2232%22%20viewBox=%220%200%2032%2032%22%3E%3Cpath%20fill=%22%23E95226%22%20d=%22M3.05%2020.65A12.5%2012.5%200%200%201%2021.62%206.40Q10.5%2010%203.05%2020.65Z%22/%3E%3Cpath%20fill=%22%23152139%22%20d=%22M4.17%2023.25Q11%2012%2024.14%208.48A12.5%2012.5%200%200%201%204.17%2023.25Z%22/%3E%3Ccircle%20fill=%22%23152139%22%20cx=%2227%22%20cy=%225.8%22%20r=%223.05%22/%3E%3C/svg%3E"/>
+  <title>Nearnet · Orbital simulator</title>
+  <link rel="stylesheet" href="/dist/app.css" />
+  <link rel="stylesheet" href="/demo-guide.css" />
+  <script type="module" src="/demo-guide.js"></script>
+</head>
+<body>
+  <!-- Compact Mobile Header (< 992px only) -->
+  <header class="nn-mobile-bar d-lg-none sticky-top">
+    <div class="nn-mobile-bar-inner">
+      <div class="nn-brand">
+        <span class="nn-title nn-title-mobile"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="#E95226" d="M3.05 20.65A12.5 12.5 0 0 1 21.62 6.40Q10.5 10 3.05 20.65Z"/>
+              <path fill="#152139" d="M4.17 23.25Q11 12 24.14 8.48A12.5 12.5 0 0 1 4.17 23.25Z"/>
+              <circle fill="#152139" cx="27" cy="5.8" r="3.05"/>
+            </svg>Nearnet</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button
+          id="btnMobileControls"
+          class="btn nn-btn-ghost nn-mobile-toggle"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#sidebarNav"
+          aria-controls="sidebarNav"
+          aria-label="Open controls and navigation sidebar"
+        >
+          <span class="nn-hamburger" aria-hidden="true"></span>
+          Controls
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="nn-shell container-fluid px-3 px-lg-4">
+    <!-- Navigation (Desktop rail >= 992px / Offcanvas drawer < 992px) -->
+    <aside
+      id="sidebarNav"
+      class="offcanvas-lg offcanvas-start nn-sidebar"
+      tabindex="-1"
+      aria-labelledby="sidebarBrandTitle"
+    >
+      <div class="offcanvas-header nn-sidebar-offcanvas-head d-lg-none">
+        <span class="nn-micro-label">Controls &amp; Navigation</span>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="offcanvas"
+          data-bs-target="#sidebarNav"
+          aria-label="Close sidebar"
+        ></button>
+      </div>
+
+      <div class="offcanvas-body nn-sidebar-body">
+        <!-- 1. Brand Header -->
+        <div class="nn-sidebar-brand">
+          <h1 id="sidebarBrandTitle" class="nn-title"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="#E95226" d="M3.05 20.65A12.5 12.5 0 0 1 21.62 6.40Q10.5 10 3.05 20.65Z"/>
+              <path fill="#152139" d="M4.17 23.25Q11 12 24.14 8.48A12.5 12.5 0 0 1 4.17 23.25Z"/>
+              <circle fill="#152139" cx="27" cy="5.8" r="3.05"/>
+            </svg>Nearnet</h1>
+          <p class="nn-sidebar-sub mb-0">Orbital simulator</p>
+          <span
+            id="backendDot"
+            class="nn-status-dot is-loading"
+            role="status"
+            title="Connecting to simulator"
+            aria-label="Simulation status"
+          ></span>
+          <span id="backendStatusText" class="nn-status-text" aria-live="polite">Connecting</span>
+        </div>
+
+        <hr class="nn-sidebar-rule" />
+
+        <!-- 2. Primary Simulation Controls -->
+        <div class="nn-sidebar-controls">
+          <div class="nn-select-group">
+            <label for="scenarioSelect" class="nn-micro-label">Scenario</label>
+            <select
+              id="scenarioSelect"
+              class="form-select nn-select w-100"
+              aria-label="Select orbital scenario"
+            ></select>
+          </div>
+
+          <div class="nn-select-group">
+            <label for="policySelect" class="nn-micro-label">Routing policy</label>
+            <select
+              id="policySelect"
+              class="form-select nn-select w-100"
+              aria-label="Select active routing policy"
+            >
+              <option value="cache_cgr" title="Check the local cache before finding a scheduled route">Cache + Contact Routing</option>
+              <option value="cgr" title="Find the earliest arrival across scheduled contacts without using the cache">Contact Routing</option>
+              <option value="static_dtn" title="Wait for a fixed next hop when a link closes">Static DTN</option>
+              <option value="direct" title="Immediate forwarding only; drops requests during outages or when no end-to-end path is up">Direct Live</option>
+            </select>
+          </div>
+
+          <button
+            id="btnOpenEditor"
+            class="btn nn-btn-ghost w-100"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#editorDrawer"
+            aria-controls="editorDrawer"
+          >
+            Edit schedule
+            <span id="editCountPill" class="nn-pill-count d-none">0</span>
+          </button>
+        </div>
+
+        <details id="dashboardHelp" class="nn-help">
+          <summary>How to use the simulator</summary>
+          <div class="nn-help-body">
+            <p>Open <strong>Request timelines</strong> and select a request. Choose another policy beside its result to see how the same request travels. If the outcome changes, the status filter may reset to show all requests.</p>
+            <p>Contact Routing (Contact Graph Routing, CGR) uses the contact schedule to find the route that arrives first.</p>
+            <p>In delay-tolerant networking (DTN), a node can hold a message until the next link opens.</p>
+            <p>Cache + Contact Routing checks the local cache first. Static DTN waits for a fixed next hop. Direct Live uses only links that are open now.</p>
+            <p>The policy table shows delivered share, completion within 60 s and 1 h, cache hits, median latency, link traffic, and peak transmitter backlog. Select a row to update the charts.</p>
+            <p><strong>What is live vs. saved?</strong> The orbital map, policy comparison, request timelines, and event stream run live in the local simulator when you change scenarios or edit schedules. <em>Saved</em> tabs display checked-in experiment results from <code>results/</code>. The Firefox browser demo runs separately via <code>make demo</code>.</p>
+            <p>In the 2D view, tab to a body or station and press Enter for coordinates. Blue bars are known contacts and orange bars are known outages.</p>
+          </div>
+        </details>
+
+        <hr class="nn-sidebar-rule" />
+
+        <!-- 3. Vertical Section Navigation -->
+        <nav class="nn-rail-nav" aria-label="Dashboard sections">
+          <span class="nn-micro-label nn-rail-heading">Sections</span>
+          <a class="nn-rail-link" href="/architecture"><svg class="nn-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4M5 16v-4h14v4"/></svg>Architecture explorer</a>
+          <button type="button" id="browser-demo" class="nn-rail-link" aria-haspopup="dialog"><svg class="nn-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M5 6.5h2m1 0h2"/></svg>Browser demo</button>
+          <a
+            class="nn-rail-link is-active"
+            href="#secObservatory"
+            data-rail-target="secObservatory"
+            title="Interactive 3D/2D Orbital simulator, playback transport, and contact schedule"
+          >
+            <svg class="nn-rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-9 9 0 18 9-9 0-18"/></svg>
+            Orbital simulator
+          </a>
+          <a
+            class="nn-rail-link"
+            href="#secComparison"
+            data-rail-target="secComparison"
+            title="Compare delivery rate, completion latency CDF, cache hits, link traffic, and queue backlog across the 4 orbital policies"
+          >
+            <svg class="nn-rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9h3v11zM11 20V4h3v16zM18 20v-8h3v8z"/></svg>
+            Policy comparison
+          </a>
+
+          <span class="nn-micro-label nn-rail-heading mt-3">Workbench</span>
+          <a
+            class="nn-rail-link"
+            href="#secWorkbench"
+            data-rail-target="secWorkbench"
+            data-jump-wb="wbTabReq"
+            title="Inspect per-request outcomes and hop-by-hop contact wait, queue wait, serialization, and light-time waterfall"
+          >
+            <svg class="nn-rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v3H3zM9 11h7v3H9zM14 17h7v3h-7z"/></svg>
+            Request timelines
+          </a>
+          <a
+            class="nn-rail-link"
+            href="#secWorkbench"
+            data-rail-target="secWorkbench"
+            data-jump-wb="wbTabStudy"
+            title="Recorded results for regional browsing and shared links"
+          >
+            <svg class="nn-rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM8 12l3 3 5-6"/></svg>
+            Task completion
+          </a>
+          <a
+            class="nn-rail-link"
+            href="#secWorkbench"
+            data-rail-target="secWorkbench"
+            data-jump-wb="wbTabEvents"
+            title="Chronological discrete-event trace synced to the orbital playback clock"
+          >
+            <svg class="nn-rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-7h5"/></svg>
+            Event stream
+          </a>
+          <a
+            class="nn-rail-link"
+            href="#secWorkbench"
+            data-rail-target="secWorkbench"
+            data-jump-wb="wbTabGeom"
+            title="Ephemeris validation comparing Nearnet Keplerian orbits against NASA/JPL Horizons"
+          >
+            <svg class="nn-rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 9a4 4 0 1 1-6 6 4 4 0 1 1 6-6M3 19C-2 13 17 0 21 5S6 24 3 19Z"/></svg>
+            Horizons geometry
+          </a>
+          <a
+            class="nn-rail-link"
+            href="#secWorkbench"
+            data-rail-target="secWorkbench"
+            data-jump-wb="wbTabVerify"
+            title="Run built-in routing engine checks (independent of active scenario)"
+          >
+            <svg class="nn-rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6zM8 12l3 3 5-6"/></svg>
+            Routing engine checks
+          </a>
+        </nav>
+
+        <!-- 4. Compact Live Status Strip -->
+        <div class="nn-rail-status mt-auto" aria-label="Live orbital telemetry">
+          <div class="nn-micro-label mb-2">At playback time</div>
+          <dl class="nn-rail-metrics mb-2">
+            <div>
+              <dt>Active</dt>
+              <dd id="railActiveLinks">0</dd>
+            </div>
+            <div>
+              <dt>Blocked</dt>
+              <dd id="railDownLinks">0</dd>
+            </div>
+            <div>
+              <dt>In Flight</dt>
+              <dd id="railInFlight">0</dd>
+            </div>
+            <div>
+              <dt>Contacts</dt>
+              <dd id="railContacts">--</dd>
+            </div>
+          </dl>
+          <div id="railScenarioMeta" class="nn-rail-meta">Loading scenario…</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Primary Content Column -->
+    <main class="nn-main">
+      <div id="simError" role="alert" hidden></div>
+      <!-- Hero Instrument: Atmospheric Orbital Viewport + Integrated Playback -->
+      <section
+        id="secObservatory"
+        class="nn-section nn-scroll-anchor"
+        aria-label="Orbital simulation viewport"
+      >
+        <div class="nn-scenario-heading">
+          <div>
+            <h2 id="scenarioName">Loading scenario…</h2>
+            <div id="scenarioMetaBanner" class="nn-meta-line"></div>
+          </div>
+          <div class="nn-hero-bar">
+            <div class="nn-segmented" role="tablist" aria-label="Visualization mode">
+              <button
+                id="tabBtn3d"
+                class="nn-seg-btn is-active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel3d"
+                tabindex="0"
+              >
+                3D orbit
+              </button>
+              <button
+                id="tabBtn2d"
+                class="nn-seg-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel2d"
+                tabindex="-1"
+              >
+                2D schedule
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 3D Atmospheric Viewport -->
+        <div id="panel3d" class="nn-viewport-wrap" role="tabpanel" aria-labelledby="tabBtn3d">
+          <canvas id="viewport3d" tabindex="0" aria-describedby="cameraHelp" role="img" aria-label="Interactive 3D orbital visualization"></canvas>
+
+          <div class="nn-canvas-hud">
+            <span id="hudClock" class="nn-hud-clock">T+00:00:00</span>
+            <span class="nn-hud-sep">·</span>
+            <span><strong id="hudActiveLinks">0</strong> active</span>
+            <span class="nn-hud-sep">·</span>
+            <span><strong id="hudDownLinks">0</strong> blocked</span>
+            <span class="nn-hud-sep">·</span>
+            <span><strong id="hudInFlight">0</strong> in flight</span>
+          </div>
+
+          <div class="nn-canvas-tools" aria-label="3D camera controls">
+            <label for="focusSelect" class="visually-hidden">Camera Focus Target</label>
+            <select id="focusSelect" class="form-select nn-dark-select" aria-label="Camera focus target"></select>
+            <button id="btnScaleMode" class="btn nn-dark-btn" type="button" title="Switch between compressed distances and linear distances in kilometers. Body and station symbols are enlarged in both views.">
+              Log Scale
+            </button>
+            <button id="btnOverhead" type="button" class="btn nn-dark-btn">Top view</button>
+            <button id="btnOrbits" type="button" class="btn nn-dark-btn" aria-pressed="true">Orbits</button>
+            <button id="btnLabels" type="button" class="btn nn-dark-btn" aria-pressed="true">Labels</button>
+            <button id="btnExpand" type="button" class="btn nn-dark-btn" aria-label="Full screen" title="Full screen">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12"/></svg>
+            </button>
+            <div class="btn-group" role="group" aria-label="Zoom controls">
+              <button id="btnZoomIn" class="btn nn-dark-btn" type="button" aria-label="Zoom in">+</button>
+              <button id="btnZoomOut" class="btn nn-dark-btn" type="button" aria-label="Zoom out">&minus;</button>
+              <button id="btnResetCam" class="btn nn-dark-btn" type="button" aria-label="Reset camera">Reset</button>
+            </div>
+          </div>
+
+          <div class="nn-canvas-footer">
+            <button id="solarSection" type="button" hidden aria-haspopup="dialog" aria-controls="solarDetail">
+              <svg viewBox="0 0 86 62" width="86" height="62" aria-hidden="true">
+                <circle id="solarLimit" cx="43" cy="31" stroke="#e7a85f" stroke-dasharray="3 3" fill="#e7a85f12"/>
+                <circle id="solarDisk" cx="43" cy="31" fill="#ffc65a"/>
+                <path id="solarLine" stroke="#b6e7ff" stroke-width="2"/>
+              </svg>
+              <span><strong id="solarName"></strong><span id="solarCaption"></span><span class="nn-inspect-sun">Inspect solar clearance ↗</span></span>
+            </button>
+            <dialog id="solarDetail" aria-labelledby="solarTitle">
+              <form method="dialog"><button class="btn nn-dark-btn" aria-label="Close solar detail">Close</button></form>
+              <h3 id="solarTitle">Solar clearance</h3>
+              <p id="solarRoute"></p>
+              <svg viewBox="0 0 460 308" role="img" aria-label="Side view of the nearest link and the Sun on one linear scale" aria-describedby="solarSummary">
+                <defs>
+                  <radialGradient id="solarGlow"><stop stop-color="#ffbe52" stop-opacity=".6"/><stop offset="1" stop-color="#ef7c23" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="photosphere"><stop stop-color="#fff6ad"/><stop offset=".83" stop-color="#ffbf43"/><stop offset="1" stop-color="#fa7224"/></radialGradient>
+                </defs>
+                <circle id="limitDetail" cx="230" cy="164" stroke="#ffb863" stroke-width="1.6" stroke-dasharray="5 4" fill="#e7a85f0c"/>
+                <circle id="glowDetail" cx="230" cy="164" fill="url(#solarGlow)"/>
+                <circle id="diskDetail" cx="230" cy="164" fill="url(#photosphere)"/>
+                <path id="lineDetail" stroke="#8bd6ff" stroke-width="2.5"/>
+                <text id="solarPathName" x="12" fill="#a0dfff">Line of sight</text>
+                <path id="solarMeasure" stroke="white" stroke-width="1.5" fill="none"/>
+                <text id="solarGapLabel" x="244" fill="white"></text>
+                <text id="solarBoundary" x="230" text-anchor="middle" fill="#ffbd73">Exclusion boundary</text>
+              </svg>
+              <p id="solarSummary"></p>
+              <p class="mb-0">The orbital map enlarges the Sun and leaves a gap where links overlap it. This view uses the same scale for the Sun, its exclusion zone and the nearest link. A clear path past the Sun can still be blocked by a local horizon or an outage.</p>
+            </dialog>
+            <div class="nn-canvas-legend">
+              <span><i class="nn-swatch nn-swatch-active" aria-hidden="true"></i>Active contact</span>
+              <span><i class="nn-swatch nn-swatch-occluded" aria-hidden="true"></i>Unavailable</span>
+              <span><i class="nn-swatch nn-swatch-outage" aria-hidden="true"></i>Known outage</span>
+              <span><i class="nn-swatch nn-swatch-bundle" aria-hidden="true"></i>Request</span>
+              <span><i class="nn-swatch nn-swatch-response" aria-hidden="true"></i>Response</span>
+            </div>
+            <div id="hudSelection" class="nn-canvas-selection"></div>
+            <div id="cameraHelp">Drag or use arrows to rotate · Shift to pan · Scroll or pinch to zoom · Double-click to focus · Symbols enlarged</div>
+          </div>
+        </div>
+
+        <!-- 2D Accessible View & Known Contact Schedule -->
+        <div id="panel2d" class="nn-2d-panel d-none" role="tabpanel" aria-labelledby="tabBtn2d">
+          <div class="row g-4">
+            <div class="col-12 col-xl-6">
+              <div class="nn-subhead">
+                <h2>Ecliptic plane · compressed distances</h2>
+                <span>Projected links can overlap enlarged bodies. Tab to focus, Enter to inspect.</span>
+              </div>
+              <div id="svg2dHost" class="nn-svg-frame"></div>
+              <div id="a11ySelectionBox" class="nn-a11y-readout">
+                Focus any body or station to inspect instantaneous coordinates.
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+              <div class="nn-subhead">
+                <h2>Contact schedule</h2>
+                <span>Blue = connected · Orange = scheduled outage</span>
+              </div>
+              <div id="contactGanttHost" class="nn-gantt-list"></div>
+
+              <div class="nn-subhead mt-3">
+                <h3>Link state at playback time</h3>
+              </div>
+              <div class="table-responsive nn-table-wrap nn-table-scroll-sm">
+                <table class="table nn-table" aria-label="Instantaneous link state">
+                  <thead>
+                    <tr>
+                      <th>Link</th>
+                      <th>State</th>
+                      <th class="text-end">Midpoint delay</th>
+                      <th class="text-end">Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody id="a11yLinkTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Integrated Playback Transport -->
+        <div class="nn-playback-bar" role="region" aria-label="Simulation playback controls">
+          <div class="nn-transport-group">
+            <button id="btnPlayPause" class="btn nn-btn-primary nn-play-btn" type="button">Play</button>
+            <div class="btn-group" role="group" aria-label="Step and replay">
+              <button id="btnStepBack" class="btn nn-btn-ghost" type="button" title="Step backward" aria-label="Step backward">Back</button>
+              <button id="btnStepFwd" class="btn nn-btn-ghost" type="button" title="Step forward" aria-label="Step forward">Forward</button>
+              <button id="btnReplay" class="btn nn-btn-ghost" type="button" title="Replay from start">Replay</button>
+            </div>
+
+            <div class="nn-speed-wrap">
+              <label for="speedSelect" class="nn-micro-label mb-0">Speed</label>
+              <select id="speedSelect" class="form-select nn-select nn-select-compact" aria-label="Playback speed">
+                <option value="1">1&times;</option>
+                <option value="10">10&times;</option>
+                <option value="60">60&times;</option>
+                <option value="300">300&times;</option>
+                <option value="1800" selected>1800&times;</option>
+                <option value="7200">7200&times;</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="nn-scrubber-group">
+            <input
+              id="timeScrubber"
+              type="range"
+              class="form-range nn-scrubber"
+              min="0"
+              max="86400"
+              step="1"
+              value="0"
+              aria-label="Simulation timeline scrubber"
+            />
+            <span id="timeReadout" class="nn-time-readout">00:00:00 / 24:00:00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Focused Policy comparison Section -->
+      <section
+        id="secComparison"
+        class="nn-section nn-editorial-panel nn-scroll-anchor"
+        aria-label="Routing policy comparison"
+      >
+        <div class="nn-section-head">
+          <div>
+            <h2 class="nn-section-title">Routing policies</h2>
+            <p class="nn-section-desc" id="workloadSummaryLine">Each policy handles the same requests.</p>
+          </div>
+
+          <dl class="nn-inline-stats" aria-live="polite">
+            <div class="nn-stat-item">
+              <dt>Delivered</dt>
+              <dd id="statDelivery">--</dd>
+            </div>
+            <div class="nn-stat-item">
+              <dt>Median latency</dt>
+              <dd id="statP50">--</dd>
+            </div>
+            <div class="nn-stat-item">
+              <dt>Cache Hits</dt>
+              <dd id="statCacheHits">--</dd>
+            </div>
+            <div class="nn-stat-item">
+              <dt>Link Traffic</dt>
+              <dd id="statBytes">--</dd>
+            </div>
+          </dl>
+        </div>
+
+        <p class="nn-table-help">Select a row to change the playback policy. Median latency includes delivered requests only.</p>
+        <div class="table-responsive nn-table-wrap">
+          <table class="table nn-table nn-table-interactive nn-policy-table" aria-label="Routing policy metrics comparison">
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th class="text-end">Delivered</th>
+                <th class="text-end">&le;60s</th>
+                <th class="text-end">&le;1h</th>
+                <th class="text-end">Cache hits</th>
+                <th class="text-end">Median latency</th>
+                <th class="text-end">Traffic (MB)</th>
+                <th class="text-end">Peak backlog</th>
+              </tr>
+            </thead>
+            <tbody id="policyTableBody"></tbody>
+          </table>
+        </div>
+        <div class="row g-4 mt-1">
+          <div class="col-12 col-lg-6">
+            <div class="nn-subhead">
+              <h3>Completion over time</h3>
+              <span>Cumulative share · log scale</span>
+            </div>
+            <div class="nn-chart-frame">
+              <canvas id="chartCdf" role="img" class="nn-chart-canvas" aria-describedby="cdfSummary" aria-label="Empirical completion latency CDF comparing routing policies"></canvas>
+            </div>
+            <p id="cdfSummary" class="visually-hidden"></p>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="nn-subhead">
+              <h3>Queue backlog</h3>
+              <span id="queueChartPolicyLabel">Active policy</span>
+            </div>
+            <div class="nn-chart-frame">
+              <canvas id="chartQueue" role="img" class="nn-chart-canvas-sm" aria-describedby="queueSummary" aria-label="Finite-rate link queue backlog over time"></canvas>
+            </div>
+            <p id="queueSummary" class="nn-chart-summary"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secondary Analytical Workbench (Clean Tabbed Navigation) -->
+      <section
+        id="secWorkbench"
+        class="nn-section nn-editorial-panel nn-scroll-anchor"
+        aria-label="Detailed inspection and validation"
+      >
+        <div class="nn-workbench-header">
+          <ul class="nav nn-tabs" id="workbenchTabs" role="tablist" aria-label="Analysis workbench">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="wbTabReq" data-wb-tab="requests" type="button" role="tab" aria-selected="true" aria-controls="wbPaneRequests" tabindex="0">
+                Request timelines
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="wbTabStudy" data-wb-tab="study" type="button" role="tab" aria-selected="false" aria-controls="wbPaneStudy" tabindex="-1" title="Pre-recorded benchmark tables from results/; editing the orbit above does not change them">
+                Task completion <span class="nn-tab-source">Saved</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="wbTabEvents" data-wb-tab="events" type="button" role="tab" aria-selected="false" aria-controls="wbPaneEvents" tabindex="-1">
+                Event stream <span id="eventCountBadge" class="nn-tab-count">0</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="wbTabGeom" data-wb-tab="geometry" type="button" role="tab" aria-selected="false" aria-controls="wbPaneGeometry" tabindex="-1" title="Pre-recorded NASA/JPL Horizons check from results/geometry.json">
+                Horizons geometry <span class="nn-tab-source">Saved</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="wbTabVerify" data-wb-tab="verify" type="button" role="tab" aria-selected="false" aria-controls="wbPaneVerify" tabindex="-1" title="Built-in routing engine suite; independent of the active scenario or edits">
+                Routing engine checks
+              </button>
+            </li>
+          </ul>
+          <p class="nn-workbench-note"><strong>Live simulation</strong> tabs recompute when you edit the schedule. <strong>Saved</strong> tabs display checked-in runs from <code>results/</code> and do not change with orbital edits.</p>
+        </div>
+
+        <div id="wbPaneStudy" class="d-none" role="tabpanel" aria-labelledby="wbTabStudy">
+          <div class="d-flex flex-wrap gap-3 align-items-end mb-3">
+            <div class="me-auto">
+              <h2 class="h5 mb-1">Regional task completion</h2>
+              <p class="small text-muted mb-0">These results come from simulations of the Mars and Station regions. Editing the orbit above won't change them.</p>
+            </div>
+            <label>Workload<select id="studyScenario" class="form-select nn-select"></select></label>
+            <label>Deadline<select id="studyDeadline" class="form-select nn-select">
+              <option value="c1">1 second</option><option value="c60">1 minute</option>
+              <option value="c3600">1 hour</option><option value="c86400">1 day</option>
+            </select></label>
+          </div>
+          <p id="studyInfo" class="small" role="status"></p>
+          <div class="table-responsive">
+            <table class="table nn-study-table">
+              <thead>
+                <tr>
+                  <th title="Routing/caching policy evaluated in the regional study benchmark">Policy</th>
+                  <th title="Share of eligible task starts completed within the selected deadline">Completed</th>
+                  <th title="Percentage-point change in task completion relative to the Direct forwarding baseline">vs forwarding (pp)</th>
+                  <th title="Mean total network traffic per regional cell in megabytes">Traffic (MB)</th>
+                  <th title="Proactive or background cache/prediction traffic transmitted that did not serve a local request">Unused background (MB)</th>
+                  <th title="Peak per-cell storage used for cached objects and queued bundles in megabytes">Storage (MB)</th>
+                  <th title="Mean radio and compute energy consumed per regional cell in joules">Energy (J)</th>
+                </tr>
+              </thead>
+              <tbody id="studyBody"></tbody>
+            </table>
+          </div>
+          <p class="small mb-4">The completion rate includes all eligible attempts, even those that timed out or never finished. A write counts only after confirmation. Differences from forwarding are in percentage points (pp). The local reference assumes the service can answer on site.</p>
+
+          <hr class="my-4" />
+          <div class="mb-2">
+            <h3 class="h5 mb-1">Sharing a link between regions</h3>
+            <p class="small text-muted mb-1">Compare one shared link with separate links of the same total capacity. On the shared link, messages travel in the order they arrive.</p>
+            <p id="trunkInfo" class="small mb-2" role="status">Loading shared link results…</p>
+          </div>
+          <div class="table-responsive">
+            <table class="table nn-study-table" aria-label="Two-billion-user shared FIFO trunk contention results">
+              <thead>
+                <tr>
+                  <th title="Shared-trunk contention scenario up to 2 billion represented users">Case</th>
+                  <th title="Policy or mixed-policy assignment evaluated across the competing regions">Policy</th>
+                  <th title="Completion percentage when regions compete on one shared finite-rate FIFO trunk">Shared link</th>
+                  <th title="Completion percentage on matched independent per-region links with no shared-trunk contention">Separate links</th>
+                  <th title="Percentage-point difference between Shared link and Separate links completion">Difference (pp)</th>
+                  <th title="Share of requests completed within 1 second on the shared link">Shared &le; 1 s</th>
+                  <th title="Jain's fairness index across competing regions on the shared link (1.0000 = equal completion)">Fairness (J)</th>
+                </tr>
+              </thead>
+              <tbody id="trunkBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pane 1: End-to-End Request Timeline Inspector -->
+        <div id="wbPaneRequests" role="tabpanel" aria-labelledby="wbTabReq">
+          <div class="row g-4">
+            <div class="col-12 col-xl-5">
+              <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                <span class="nn-micro-label">Workload Requests</span>
+                <select id="reqFilterStatus" class="form-select nn-select nn-select-compact" aria-label="Filter requests by status">
+                  <option value="all">All</option>
+                  <option value="delivered">Delivered over network</option>
+                  <option value="cache_hit">Cache Hits</option>
+                  <option value="dropped">Dropped</option>
+                </select>
+              </div>
+              <div class="table-responsive nn-table-wrap nn-scroll-list">
+                <table class="table nn-table nn-table-interactive" aria-label="Workload requests; use Up and Down arrows to navigate and Enter to inspect">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Type</th>
+                      <th>Outcome</th>
+                      <th class="text-end">Latency</th>
+                    </tr>
+                  </thead>
+                  <tbody id="requestListBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-7">
+              <div id="requestDetailPane" class="nn-detail-box">
+                <p class="text-muted mb-0">Select a request to see how long it spent waiting, transmitting and traveling at each hop.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane 2: Real Discrete-Event stream -->
+        <div id="wbPaneEvents" class="d-none" role="tabpanel" aria-labelledby="wbTabEvents">
+          <div class="nn-subhead mb-2">
+            <h3>Event stream</h3>
+            <span>Select an event to pause at its timestamp</span>
+          </div>
+          <div id="eventStreamHost" class="nn-event-list"></div>
+        </div>
+
+        <!-- Pane 3: NASA JPL Horizons geometry Validation -->
+        <div id="wbPaneGeometry" class="d-none" role="tabpanel" aria-labelledby="wbTabGeom">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div id="geomProvenanceBox" class="nn-provenance">Loading NASA JPL Horizons comparison…</div>
+            <span id="geomSummaryBadge" class="nn-badge-neutral">Loading…</span>
+          </div>
+          <div class="table-responsive nn-table-wrap nn-table-scroll-md">
+            <table class="table nn-table" aria-label="NASA Horizons geometry validation table">
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Epoch</th>
+                  <th class="text-end">+Days</th>
+                  <th class="text-end">Horizons (km)</th>
+                  <th class="text-end">Nearnet (km)</th>
+                  <th class="text-end">Light Time (s)</th>
+                  <th class="text-end">Pos Err</th>
+                  <th class="text-end">Dist Err</th>
+                  <th>Flag (&gt;5%)</th>
+                </tr>
+              </thead>
+              <tbody id="geomTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pane 4: Built-in Routing Engine Checks -->
+        <div id="wbPaneVerify" class="d-none" role="tabpanel" aria-labelledby="wbTabVerify">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="nn-subhead mb-0">
+              <h3>Routing engine checks</h3>
+              <span>Runs a fixed built-in suite against the routing engine; independent of the active scenario or edits.</span>
+            </div>
+            <button id="btnRunVerify" class="btn nn-btn-ghost" type="button">Run checks</button>
+          </div>
+          <div id="verifyHost" class="nn-verify-grid">
+            <p class="text-muted mb-0">Running verification suite…</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Secondary Offcanvas Drawer: Scenario & Known-Schedule Editor -->
+  <div
+    class="offcanvas offcanvas-end nn-drawer"
+    tabindex="-1"
+    id="editorDrawer"
+    aria-labelledby="editorDrawerTitle"
+  >
+    <div class="offcanvas-header nn-drawer-header">
+      <div>
+        <h2 class="offcanvas-title nn-drawer-title" id="editorDrawerTitle">Edit scenario</h2>
+        <p class="nn-drawer-sub mb-0">Each change updates the contact schedule and appears in the edit log.</p>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close editor"></button>
+    </div>
+
+    <div class="offcanvas-body nn-drawer-body">
+      <p id="editError" class="text-danger small" role="alert" hidden></p>
+      <div class="nn-drawer-io mb-3">
+        <button id="btnRunSim" class="btn nn-btn-ghost btn-sm" type="button">Re-run Simulation</button>
+        <button id="btnExportJson" class="btn nn-btn-ghost btn-sm" type="button">Export JSON</button>
+        <button id="btnImportJson" class="btn nn-btn-ghost btn-sm" type="button">Import JSON</button>
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="d-none" aria-hidden="true" tabindex="-1" />
+      </div>
+
+      <ul class="nav nn-tabs nn-tabs-sm mb-3" id="editorTabs" role="tablist" aria-label="Scenario editor sections">
+        <li class="nav-item" role="presentation"><button class="nav-link active" id="editorTabOutage" data-editor-tab="outage" type="button" role="tab" aria-selected="true" aria-controls="formOutage" tabindex="0">Outage</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="editorTabStation" data-editor-tab="station" type="button" role="tab" aria-selected="false" aria-controls="formStation" tabindex="-1">Station</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="editorTabLink" data-editor-tab="link" type="button" role="tab" aria-selected="false" aria-controls="formLink" tabindex="-1">Link</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="editorTabOrbit" data-editor-tab="orbit" type="button" role="tab" aria-selected="false" aria-controls="formOrbit" tabindex="-1">Orbit</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="editorTabBody" data-editor-tab="body" type="button" role="tab" aria-selected="false" aria-controls="formBody" tabindex="-1">Body</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="editorTabPop" data-editor-tab="pop" type="button" role="tab" aria-selected="false" aria-controls="formPop" tabindex="-1">Traffic</button></li>
+      </ul>
+
+      <!-- Inject Known Scheduled Outage -->
+      <form id="formOutage" class="editor-pane" data-pane="outage" role="tabpanel" aria-labelledby="editorTabOutage" tabindex="0">
+        <div class="mb-3">
+          <label class="form-label" for="outLinkId">Link (known schedule)</label>
+          <select id="outLinkId" class="form-select" required></select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="outStartS">Start (s)</label>
+            <input id="outStartS" type="number" class="form-control" value="7200" min="0" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="outEndS">End (s)</label>
+            <input id="outEndS" type="number" class="form-control" value="21600" min="1" required />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="outReason">Reason</label>
+          <input id="outReason" type="text" class="form-control" value="antenna_maintenance" required />
+        </div>
+        <button type="submit" class="btn nn-btn-primary w-100">Schedule outage</button>
+      </form>
+
+      <!-- Add Station -->
+      <form id="formStation" class="editor-pane d-none" data-pane="station" role="tabpanel" aria-labelledby="editorTabStation" tabindex="0">
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label" for="stId">Station ID</label>
+            <input id="stId" type="text" class="form-control" value="l5_relay" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="stName">Name</label>
+            <input id="stName" type="text" class="form-control" value="L5 Backup Relay" required />
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label" for="stKind">Placement</label>
+            <select id="stKind" class="form-select">
+              <option value="orbit">Orbital Relay</option>
+              <option value="surface">Surface Station</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="stParent">Parent Body</label>
+            <select id="stParent" class="form-select"></select>
+          </div>
+        </div>
+        <div id="stOrbitFields" class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="stSma">Semi-Major Axis (km)</label>
+            <input id="stSma" type="number" step="any" class="form-control" value="149477430.1325314" />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="stMa">Mean Anomaly (deg)</label>
+            <input id="stMa" type="number" step="any" class="form-control" value="296.3524337712979" />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="stEcc">Ecc</label>
+            <input id="stEcc" type="number" step="any" class="form-control" value="0.01591429536350342" />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="stInc">Inc (deg)</label>
+            <input id="stInc" type="number" step="any" class="form-control" value="0.003549055731418342" />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="stMu">&mu; (km&sup3;/s&sup2;)</label>
+            <input id="stMu" type="number" step="any" class="form-control" value="132712838641.71489" />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="stRaan">RAAN (deg)</label>
+            <input id="stRaan" type="number" step="any" class="form-control" value="177.6179030721728" />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="stArgp">Arg Periapsis (deg)</label>
+            <input id="stArgp" type="number" step="any" class="form-control" value="286.3568704502947" />
+          </div>
+        </div>
+        <div id="stSurfaceFields" class="row g-2 mb-3 d-none">
+          <div class="col-4">
+            <label class="form-label" for="stLat">Lat (deg)</label>
+            <input id="stLat" type="number" step="any" class="form-control" value="0" />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="stLon">Lon (deg)</label>
+            <input id="stLon" type="number" step="any" class="form-control" value="0" />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="stAlt">Alt (km)</label>
+            <input id="stAlt" type="number" step="any" class="form-control" value="0.5" />
+          </div>
+        </div>
+        <button type="submit" class="btn nn-btn-primary w-100">Add Station &amp; Re-simulate</button>
+      </form>
+
+      <!-- Add Link -->
+      <form id="formLink" class="editor-pane d-none" data-pane="link" role="tabpanel" aria-labelledby="editorTabLink" tabindex="0">
+        <div class="mb-2">
+          <label class="form-label" for="lkId">Link ID</label>
+          <input id="lkId" type="text" class="form-control" value="aux_optical_link" required />
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label" for="lkFrom">From</label>
+            <select id="lkFrom" class="form-select"></select>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="lkTo">To</label>
+            <select id="lkTo" class="form-select"></select>
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="lkBps">Bandwidth (bps)</label>
+            <input id="lkBps" type="number" class="form-control" value="4000000" min="1000" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="lkElev">Min Elevation (deg)</label>
+            <input id="lkElev" type="number" step="any" class="form-control" value="5" required />
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="lkAcquisition">Acquisition (s)</label>
+            <input id="lkAcquisition" type="number" class="form-control" value="0" min="0" step="0.000001" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="lkOverhead">Extra bits (%)</label>
+            <input id="lkOverhead" type="number" class="form-control" value="0" min="0" step="0.1" required />
+          </div>
+        </div>
+        <button type="submit" class="btn nn-btn-primary w-100">Add Link to Known Schedule</button>
+      </form>
+
+      <!-- Edit Orbit -->
+      <form id="formOrbit" class="editor-pane d-none" data-pane="orbit" role="tabpanel" aria-labelledby="editorTabOrbit" tabindex="0">
+        <div class="mb-2">
+          <label class="form-label" for="orbTarget">Orbiting Body or Station</label>
+          <select id="orbTarget" class="form-select"></select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="orbSma">Semi-Major Axis (km)</label>
+            <input id="orbSma" type="number" step="any" class="form-control" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="orbEcc">Eccentricity</label>
+            <input id="orbEcc" type="number" step="any" class="form-control" min="0" max="0.95" required />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="orbInc">Inc (deg)</label>
+            <input id="orbInc" type="number" step="any" class="form-control" required />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="orbRaan">RAAN (deg)</label>
+            <input id="orbRaan" type="number" step="any" class="form-control" required />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="orbMa">M0 (deg)</label>
+            <input id="orbMa" type="number" step="any" class="form-control" required />
+          </div>
+        </div>
+        <button type="submit" class="btn nn-btn-primary w-100">Update Orbit &amp; Re-simulate</button>
+      </form>
+
+      <!-- Add Body -->
+      <form id="formBody" class="editor-pane d-none" data-pane="body" role="tabpanel" aria-labelledby="editorTabBody" tabindex="0">
+        <div id="bdPhobosPresetWrap" class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small text-muted">Mars moon preset available</span>
+          <button id="btnPresetPhobos" type="button" class="btn nn-btn-ghost btn-sm">Fill Phobos (Mars)</button>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label" for="bdId">Body ID</label>
+            <input id="bdId" type="text" class="form-control" value="phobos" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="bdName">Name</label>
+            <input id="bdName" type="text" class="form-control" value="Phobos" required />
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label" for="bdParent">Parent Body</label>
+            <select id="bdParent" class="form-select"></select>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="bdRadius">Radius (km)</label>
+            <input id="bdRadius" type="number" step="any" class="form-control" value="11.27" required />
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <label class="form-label" for="bdSma">a (km)</label>
+            <input id="bdSma" type="number" step="any" class="form-control" value="9376" required />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="bdEcc">e</label>
+            <input id="bdEcc" type="number" step="any" class="form-control" value="0.015" required />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="bdMu">&mu;</label>
+            <input id="bdMu" type="number" step="any" class="form-control" value="42828.37" required />
+          </div>
+        </div>
+        <button type="submit" class="btn nn-btn-primary w-100">Add Celestial Body</button>
+      </form>
+
+      <!-- Add Workload Population -->
+      <form id="formPop" class="editor-pane d-none" data-pane="pop" role="tabpanel" aria-labelledby="editorTabPop" tabindex="0">
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label" for="popId">Population ID</label>
+            <input id="popId" type="text" class="form-control" value="sync_workload" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="popName">Name</label>
+            <input id="popName" type="text" class="form-control" value="Periodic State Sync" required />
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label" for="popSrc">Source</label>
+            <select id="popSrc" class="form-select"></select>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="popDst">Authority</label>
+            <select id="popDst" class="form-select"></select>
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <label class="form-label" for="popCount">Requests</label>
+            <input id="popCount" type="number" class="form-control" value="15" min="1" max="200" required />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="popReqB">Req B</label>
+            <input id="popReqB" type="number" class="form-control" value="8192" min="64" required />
+          </div>
+          <div class="col-4">
+            <label class="form-label" for="popRespB">Resp B</label>
+            <input id="popRespB" type="number" class="form-control" value="131072" min="0" required />
+          </div>
+        </div>
+        <button type="submit" class="btn nn-btn-primary w-100">Add Workload Population</button>
+      </form>
+
+      <hr class="my-4" />
+
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="nn-micro-label">Schedule changes</span>
+          <div class="btn-group btn-group-sm">
+            <button id="btnUndoEdit" class="btn nn-btn-ghost btn-sm" type="button">Undo</button>
+            <button id="btnClearEdits" class="btn nn-btn-ghost btn-sm nn-clear" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="editLogList" class="nn-edit-log">
+          <div class="text-muted">No changes yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/dist/app.js"></script>
+</body>
+</html>

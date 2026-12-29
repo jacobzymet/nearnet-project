@@ -1,0 +1,159 @@
+name: Nearnet CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: nearnet-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  PLAYWRIGHT_SKIP_BROWSER_GC: "1"
+
+jobs:
+  rust-and-lab:
+    name: Lint, Quick Verification, Pilot, and Study Batch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system TLS and NSS tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libnss3-tools openssl
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Create .venv and install Python dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Install Playwright Firefox
+        run: PLAYWRIGHT_SKIP_BROWSER_GC=1 .venv/bin/python -m playwright install --with-deps firefox
+
+      - name: Install dashboard npm dependencies
+        run: npm --prefix dashboard ci
+
+      - name: Run Rust, Python, and whitespace lint checks
+        run: make lint
+
+      - name: Run non-mutating verification suite (dashboard tested in dedicated job)
+        run: bash scripts/verify.sh --quick --skip-dashboard
+
+      - name: Run loopback browser pilot
+        run: make pilot
+
+      - name: Build release binaries for study batch
+        run: cargo build --locked --release --bins
+
+      - name: Regenerate multi-fidelity batch, analysis outputs, and re-verify
+        run: |
+          make batch
+          make analyze
+
+  rust-msrv:
+    name: Rust MSRV Check (1.89)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.89.0 toolchain
+        uses: dtolnay/rust-toolchain@1.89.0
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify MSRV all-targets check
+        run: cargo check --locked --all-targets
+
+  dashboard:
+    name: Dashboard Server Tests, Typecheck, and Playwright Smoke Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Create .venv and install Playwright Firefox
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          PLAYWRIGHT_SKIP_BROWSER_GC=1 .venv/bin/python -m playwright install --with-deps firefox
+
+      - name: Install dashboard npm dependencies
+        run: npm --prefix dashboard ci
+
+      - name: Run dashboard server tests, TypeScript build, and Playwright smoke test
+        run: make dashboard-test
+
+  paper:
+    name: Paper Build (latexmk)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install TeX Live and latexmk
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            lmodern \
+            texlive-science
+
+      - name: Build paper PDF
+        run: make paper

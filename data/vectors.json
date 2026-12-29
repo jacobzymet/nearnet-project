@@ -1,0 +1,1084 @@
+{
+  "schema_version": 1,
+  "nearnet_spec_version": "0.1",
+  "federation_protocol_version": 1,
+  "vault_schema_version": 1,
+  "transport_scope": "loopback-only (127.0.0.1)",
+  "timing_arrival_us": [
+    {
+      "name": "unit_serialization_plus_light",
+      "light_us": 100,
+      "rate_bps": 1000,
+      "bytes": 125,
+      "legs": 1,
+      "expected_us": 1000100
+    },
+    {
+      "name": "ceiling_division_single_byte",
+      "light_us": 0,
+      "rate_bps": 3000000,
+      "bytes": 1,
+      "legs": 1,
+      "expected_us": 3
+    },
+    {
+      "name": "pilot_default_3rtt_6legs",
+      "light_us": 40000,
+      "rate_bps": 100000000,
+      "bytes": 4096,
+      "legs": null,
+      "expected_us": 240328
+    },
+    {
+      "name": "search_plus_read_4rtt_8legs",
+      "light_us": 40000,
+      "rate_bps": 100000000,
+      "bytes": 4096,
+      "legs": 8,
+      "expected_us": 320328
+    },
+    {
+      "name": "mars_close_182s_3rtt",
+      "light_us": 182000000,
+      "rate_bps": 512000,
+      "bytes": 8192,
+      "legs": null,
+      "expected_us": 1092128000
+    }
+  ],
+  "gate_connect": [
+    {
+      "name": "connect_allowed_chained_tunnel",
+      "request_hex": "434f4e4e4543542065617274682e746573743a34343320485454502f312e310d0a486f73743a2065617274682e746573743a3434330d0a0d0a",
+      "expected_response_hex": "485454502f312e312032303020436f6e6e656374696f6e2045737461626c69736865640d0a0d0a",
+      "expected_response_ascii": "HTTP/1.1 200 Connection Established\r\n\r\n",
+      "tunnel_tx_hex": "4e4541524e45542d4f50415155452d54554e4e454c2d5631",
+      "expected_tunnel_rx_hex": "4543484f3a4e4541524e45542d4f50415155452d54554e4e454c2d5631",
+      "expected_tunnel_rx_ascii": "ECHO:NEARNET-OPAQUE-TUNNEL-V1",
+      "chained": true,
+      "down_marker": false
+    },
+    {
+      "name": "connect_denied_authority_403",
+      "request_hex": "434f4e4e45435420626c6f636b65642e746573743a34343320485454502f312e310d0a486f73743a20626c6f636b65642e746573743a3434330d0a0d0a",
+      "expected_response_hex": "485454502f312e312034303320466f7262696464656e0d0a0d0a",
+      "expected_response_ascii": "HTTP/1.1 403 Forbidden\r\n\r\n",
+      "chained": true,
+      "down_marker": false
+    },
+    {
+      "name": "non_connect_method_rejected_eof",
+      "request_hex": "474554202f20485454502f312e310d0a486f73743a2065617274682e746573740d0a0d0a",
+      "expected_response_hex": "",
+      "expect_eof": true,
+      "chained": true,
+      "down_marker": false
+    },
+    {
+      "name": "connect_blocked_during_down_marker",
+      "request_hex": "434f4e4e4543542065617274682e746573743a34343320485454502f312e310d0a486f73743a2065617274682e746573743a3434330d0a0d0a",
+      "expected_response_hex": "",
+      "expect_eof": true,
+      "chained": true,
+      "down_marker": true
+    }
+  ],
+  "federation_wire": [
+    {
+      "name": "hello_unsupported_version",
+      "exchanges": [
+        {
+          "tx_frame": {
+            "type": "hello",
+            "version": 99,
+            "node_id": "mars-a"
+          },
+          "tx_hex": "000000307b2274797065223a2268656c6c6f222c2276657273696f6e223a39392c226e6f64655f6964223a226d6172732d61227d",
+          "rx_frame": {
+            "type": "error",
+            "code": "unsupported_version",
+            "detail": "expected version 1"
+          },
+          "rx_hex": "0000004b7b2274797065223a226572726f72222c22636f6465223a22756e737570706f727465645f76657273696f6e222c2264657461696c223a2265787065637465642076657273696f6e2031227d"
+        }
+      ]
+    },
+    {
+      "name": "hello_identity_mismatch",
+      "exchanges": [
+        {
+          "tx_frame": {
+            "type": "hello",
+            "version": 1,
+            "node_id": "mars-spoof"
+          },
+          "tx_hex": "000000337b2274797065223a2268656c6c6f222c2276657273696f6e223a312c226e6f64655f6964223a226d6172732d73706f6f66227d",
+          "rx_frame": {
+            "type": "error",
+            "code": "identity_mismatch",
+            "detail": "hello node_id does not match mTLS client identity"
+          },
+          "rx_hex": "000000687b2274797065223a226572726f72222c22636f6465223a226964656e746974795f6d69736d61746368222c2264657461696c223a2268656c6c6f206e6f64655f696420646f6573206e6f74206d61746368206d544c5320636c69656e74206964656e74697479227d"
+        }
+      ]
+    },
+    {
+      "name": "protocol_error_before_hello",
+      "exchanges": [
+        {
+          "tx_frame": {
+            "type": "ack",
+            "id": "x",
+            "kind": "publish"
+          },
+          "tx_hex": "000000287b2274797065223a2261636b222c226964223a2278222c226b696e64223a227075626c697368227d",
+          "rx_frame": {
+            "type": "error",
+            "code": "protocol_error",
+            "detail": "expected hello frame first"
+          },
+          "rx_hex": "0000004e7b2274797065223a226572726f72222c22636f6465223a2270726f746f636f6c5f6572726f72222c2264657461696c223a2265787065637465642068656c6c6f206672616d65206669727374227d"
+        }
+      ]
+    },
+    {
+      "name": "federation_publish_validation_and_withdrawal_lifecycle",
+      "exchanges": [
+        {
+          "tx_frame": {
+            "type": "hello",
+            "version": 1,
+            "node_id": "mars-a"
+          },
+          "tx_hex": "0000002f7b2274797065223a2268656c6c6f222c2276657273696f6e223a312c226e6f64655f6964223a226d6172732d61227d",
+          "rx_frame": {
+            "type": "hello_ack",
+            "version": 1,
+            "node_id": "mars-b"
+          },
+          "rx_hex": "000000337b2274797065223a2268656c6c6f5f61636b222c2276657273696f6e223a312c226e6f64655f6964223a226d6172732d62227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-weather-001",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-a",
+            "seq": 1,
+            "classification": "public_export",
+            "export_grant": true,
+            "created_at": 1750000000,
+            "expires_at": 2000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "payload": "sample-01 metric=610 status=ok"
+          },
+          "tx_hex": "000001217b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d776561746865722d303031222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d61222c22736571223a312c22636c617373696669636174696f6e223a227075626c69635f6578706f7274222c226578706f72745f6772616e74223a747275652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a323030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c227061796c6f6164223a2273616d706c652d3031206d65747269633d363130207374617475733d6f6b227d",
+          "rx_frame": {
+            "type": "ack",
+            "id": "vec-weather-001",
+            "kind": "publish"
+          },
+          "rx_hex": "000000367b2274797065223a2261636b222c226964223a227665632d776561746865722d303031222c226b696e64223a227075626c697368227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-weather-001",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-a",
+            "seq": 1,
+            "classification": "public_export",
+            "export_grant": true,
+            "created_at": 1750000000,
+            "expires_at": 2000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "payload": "sample-01 metric=610 status=ok"
+          },
+          "tx_hex": "000001217b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d776561746865722d303031222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d61222c22736571223a312c22636c617373696669636174696f6e223a227075626c69635f6578706f7274222c226578706f72745f6772616e74223a747275652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a323030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c227061796c6f6164223a2273616d706c652d3031206d65747269633d363130207374617475733d6f6b227d",
+          "rx_frame": {
+            "type": "nack",
+            "id": "vec-weather-001",
+            "code": "duplicate_replay",
+            "detail": "store rejected publish: duplicate_replay"
+          },
+          "rx_hex": "000000747b2274797065223a226e61636b222c226964223a227665632d776561746865722d303031222c22636f6465223a226475706c69636174655f7265706c6179222c2264657461696c223a2273746f72652072656a6563746564207075626c6973683a206475706c69636174655f7265706c6179227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-private-002",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-a",
+            "seq": 1,
+            "classification": "private",
+            "export_grant": false,
+            "created_at": 1750000000,
+            "expires_at": 2000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "payload": "sample-01 metric=610 status=ok"
+          },
+          "tx_hex": "0000011c7b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d707269766174652d303032222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d61222c22736571223a312c22636c617373696669636174696f6e223a2270726976617465222c226578706f72745f6772616e74223a66616c73652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a323030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c227061796c6f6164223a2273616d706c652d3031206d65747269633d363130207374617475733d6f6b227d",
+          "rx_frame": {
+            "type": "nack",
+            "id": "vec-private-002",
+            "code": "non_public_export",
+            "detail": "only explicitly granted public_export items may be federated"
+          },
+          "rx_hex": "000000897b2274797065223a226e61636b222c226964223a227665632d707269766174652d303032222c22636f6465223a226e6f6e5f7075626c69635f6578706f7274222c2264657461696c223a226f6e6c79206578706c696369746c79206772616e746564207075626c69635f6578706f7274206974656d73206d617920626520666564657261746564227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-unauth-003",
+            "route": "mars.private/user-record",
+            "origin": "mars-a",
+            "seq": 1,
+            "classification": "public_export",
+            "export_grant": true,
+            "created_at": 1750000000,
+            "expires_at": 2000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "payload": "sample-01 metric=610 status=ok"
+          },
+          "tx_hex": "000001217b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d756e617574682d303033222c22726f757465223a226d6172732e707269766174652f757365722d7265636f7264222c226f726967696e223a226d6172732d61222c22736571223a312c22636c617373696669636174696f6e223a227075626c69635f6578706f7274222c226578706f72745f6772616e74223a747275652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a323030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c227061796c6f6164223a2273616d706c652d3031206d65747269633d363130207374617475733d6f6b227d",
+          "rx_frame": {
+            "type": "nack",
+            "id": "vec-unauth-003",
+            "code": "unauthorized_route",
+            "detail": "route denied by local import ACL"
+          },
+          "rx_hex": "0000006d7b2274797065223a226e61636b222c226964223a227665632d756e617574682d303033222c22636f6465223a22756e617574686f72697a65645f726f757465222c2264657461696c223a22726f7574652064656e696564206279206c6f63616c20696d706f72742041434c227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-loop-004",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-x",
+            "seq": 1,
+            "classification": "public_export",
+            "export_grant": true,
+            "created_at": 1750000000,
+            "expires_at": 2000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-x",
+              "mars-b",
+              "mars-a"
+            ],
+            "payload": "sample-01 metric=610 status=ok"
+          },
+          "tx_hex": "000001307b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d6c6f6f702d303034222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d78222c22736571223a312c22636c617373696669636174696f6e223a227075626c69635f6578706f7274222c226578706f72745f6772616e74223a747275652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a323030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d78222c226d6172732d62222c226d6172732d61225d2c227061796c6f6164223a2273616d706c652d3031206d65747269633d363130207374617475733d6f6b227d",
+          "rx_frame": {
+            "type": "nack",
+            "id": "vec-loop-004",
+            "code": "loop_detected",
+            "detail": "local node_id already present in path"
+          },
+          "rx_hex": "0000006b7b2274797065223a226e61636b222c226964223a227665632d6c6f6f702d303034222c22636f6465223a226c6f6f705f6465746563746564222c2264657461696c223a226c6f63616c206e6f64655f696420616c72656164792070726573656e7420696e2070617468227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-origin-005",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-x",
+            "seq": 1,
+            "classification": "public_export",
+            "export_grant": true,
+            "created_at": 1750000000,
+            "expires_at": 2000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "payload": "sample-01 metric=610 status=ok"
+          },
+          "tx_hex": "000001207b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d6f726967696e2d303035222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d78222c22736571223a312c22636c617373696669636174696f6e223a227075626c69635f6578706f7274222c226578706f72745f6772616e74223a747275652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a323030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c227061796c6f6164223a2273616d706c652d3031206d65747269633d363130207374617475733d6f6b227d",
+          "rx_frame": {
+            "type": "nack",
+            "id": "vec-origin-005",
+            "code": "origin_mismatch",
+            "detail": "path[0] must equal origin"
+          },
+          "rx_hex": "000000637b2274797065223a226e61636b222c226964223a227665632d6f726967696e2d303035222c22636f6465223a226f726967696e5f6d69736d61746368222c2264657461696c223a22706174685b305d206d75737420657175616c206f726967696e227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-expired-006",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-a",
+            "seq": 1,
+            "classification": "public_export",
+            "export_grant": true,
+            "created_at": 1750000000,
+            "expires_at": 1000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "payload": "sample-01 metric=610 status=ok"
+          },
+          "tx_hex": "000001217b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d657870697265642d303036222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d61222c22736571223a312c22636c617373696669636174696f6e223a227075626c69635f6578706f7274222c226578706f72745f6772616e74223a747275652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a313030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c227061796c6f6164223a2273616d706c652d3031206d65747269633d363130207374617475733d6f6b227d",
+          "rx_frame": {
+            "type": "nack",
+            "id": "vec-expired-006",
+            "code": "expired",
+            "detail": "item already expired"
+          },
+          "rx_hex": "000000577b2274797065223a226e61636b222c226964223a227665632d657870697265642d303036222c22636f6465223a2265787069726564222c2264657461696c223a226974656d20616c72656164792065787069726564227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-ttlcap-007",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-a",
+            "seq": 1,
+            "classification": "public_export",
+            "export_grant": true,
+            "created_at": 1750000000,
+            "expires_at": 3500000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "payload": "sample-01 metric=610 status=ok"
+          },
+          "tx_hex": "000001207b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d74746c6361702d303037222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d61222c22736571223a312c22636c617373696669636174696f6e223a227075626c69635f6578706f7274222c226578706f72745f6772616e74223a747275652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a333530303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c227061796c6f6164223a2273616d706c652d3031206d65747269633d363130207374617475733d6f6b227d",
+          "rx_frame": {
+            "type": "nack",
+            "id": "vec-ttlcap-007",
+            "code": "policy_rejected",
+            "detail": "remaining ttl exceeds local policy max_ttl_s=500000000"
+          },
+          "rx_hex": "000000807b2274797065223a226e61636b222c226964223a227665632d74746c6361702d303037222c22636f6465223a22706f6c6963795f72656a6563746564222c2264657461696c223a2272656d61696e696e672074746c2065786365656473206c6f63616c20706f6c696379206d61785f74746c5f733d353030303030303030227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-sizecap-008",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-a",
+            "seq": 1,
+            "classification": "public_export",
+            "export_grant": true,
+            "created_at": 1750000000,
+            "expires_at": 2000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "payload": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          },
+          "tx_hex": "000005047b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d73697a656361702d303038222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d61222c22736571223a312c22636c617373696669636174696f6e223a227075626c69635f6578706f7274222c226578706f72745f6772616e74223a747275652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a323030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c227061796c6f6164223a224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141227d",
+          "rx_frame": {
+            "type": "nack",
+            "id": "vec-sizecap-008",
+            "code": "policy_rejected",
+            "detail": "payload 1025 bytes exceeds policy cap 1024"
+          },
+          "rx_hex": "000000757b2274797065223a226e61636b222c226964223a227665632d73697a656361702d303038222c22636f6465223a22706f6c6963795f72656a6563746564222c2264657461696c223a227061796c6f61642031303235206279746573206578636565647320706f6c696379206361702031303234227d"
+        },
+        {
+          "tx_frame": {
+            "type": "withdraw",
+            "version": 1,
+            "id": "vec-weather-001",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-a",
+            "seq": 2,
+            "created_at": 1750000010,
+            "expires_at": 2000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "reason": "sensor-calibration-errata"
+          },
+          "tx_hex": "000000e77b2274797065223a227769746864726177222c2276657273696f6e223a312c226964223a227665632d776561746865722d303031222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d61222c22736571223a322c22637265617465645f6174223a313735303030303031302c22657870697265735f6174223a323030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c22726561736f6e223a2273656e736f722d63616c6962726174696f6e2d657272617461227d",
+          "rx_frame": {
+            "type": "ack",
+            "id": "vec-weather-001",
+            "kind": "withdraw"
+          },
+          "rx_hex": "000000377b2274797065223a2261636b222c226964223a227665632d776561746865722d303031222c226b696e64223a227769746864726177227d"
+        },
+        {
+          "tx_frame": {
+            "type": "publish",
+            "version": 1,
+            "id": "vec-weather-001",
+            "route": "mars.public/bulletin-01",
+            "origin": "mars-a",
+            "seq": 1,
+            "classification": "public_export",
+            "export_grant": true,
+            "created_at": 1750000000,
+            "expires_at": 2000000000,
+            "hop_limit": 4,
+            "path": [
+              "mars-a"
+            ],
+            "payload": "sample-01 metric=610 status=ok"
+          },
+          "tx_hex": "000001217b2274797065223a227075626c697368222c2276657273696f6e223a312c226964223a227665632d776561746865722d303031222c22726f757465223a226d6172732e7075626c69632f62756c6c6574696e2d3031222c226f726967696e223a226d6172732d61222c22736571223a312c22636c617373696669636174696f6e223a227075626c69635f6578706f7274222c226578706f72745f6772616e74223a747275652c22637265617465645f6174223a313735303030303030302c22657870697265735f6174223a323030303030303030302c22686f705f6c696d6974223a342c2270617468223a5b226d6172732d61225d2c227061796c6f6164223a2273616d706c652d3031206d65747269633d363130207374617475733d6f6b227d",
+          "rx_frame": {
+            "type": "nack",
+            "id": "vec-weather-001",
+            "code": "withdrawn",
+            "detail": "store rejected publish: withdrawn"
+          },
+          "rx_hex": "000000667b2274797065223a226e61636b222c226964223a227665632d776561746865722d303031222c22636f6465223a2277697468647261776e222c2264657461696c223a2273746f72652072656a6563746564207075626c6973683a2077697468647261776e227d"
+        }
+      ]
+    },
+    {
+      "name": "malformed_unknown_field_rejected",
+      "exchanges": [
+        {
+          "tx_frame": {
+            "type": "hello",
+            "version": 1,
+            "node_id": "mars-a",
+            "extra_field": 123
+          },
+          "tx_hex": "000000417b2274797065223a2268656c6c6f222c2276657273696f6e223a312c226e6f64655f6964223a226d6172732d61222c2265787472615f6669656c64223a3132337d",
+          "rx_frame": {
+            "type": "error",
+            "code": "malformed_frame",
+            "detail": "invalid json frame: unknown field `extra_field`, expected `version` or `node_id`"
+          },
+          "rx_hex": "000000857b2274797065223a226572726f72222c22636f6465223a226d616c666f726d65645f6672616d65222c2264657461696c223a22696e76616c6964206a736f6e206672616d653a20756e6b6e6f776e206669656c64206065787472615f6669656c64602c206578706563746564206076657273696f6e60206f7220606e6f64655f696460227d"
+        }
+      ]
+    },
+    {
+      "name": "malformed_empty_frame_rejected",
+      "exchanges": [
+        {
+          "tx_frame": null,
+          "tx_hex": "00000000",
+          "rx_frame": {
+            "type": "error",
+            "code": "malformed_frame",
+            "detail": "empty frame"
+          },
+          "rx_hex": "000000407b2274797065223a226572726f72222c22636f6465223a226d616c666f726d65645f6672616d65222c2264657461696c223a22656d707479206672616d65227d"
+        }
+      ]
+    },
+    {
+      "name": "malformed_oversize_frame_rejected",
+      "exchanges": [
+        {
+          "tx_frame": null,
+          "tx_hex": "00020001",
+          "rx_frame": {
+            "type": "error",
+            "code": "malformed_frame",
+            "detail": "frame 131073 bytes exceeds max_frame_bytes"
+          },
+          "rx_hex": "0000005f7b2274797065223a226572726f72222c22636f6465223a226d616c666f726d65645f6672616d65222c2264657461696c223a226672616d65203133313037332062797465732065786365656473206d61785f6672616d655f6279746573227d"
+        }
+      ]
+    },
+    {
+      "name": "mtls_unpinned_client_cert_rejected",
+      "expect_tls_reject": true,
+      "observed_tls_rejected_metric_min": 1
+    },
+    {
+      "name": "three_node_transit_and_durable_withdrawal",
+      "initial_hop_limit": 4,
+      "received_hop_limit": 3,
+      "received_path": [
+        "hop-a",
+        "hop-b"
+      ],
+      "received_origin": "hop-a",
+      "post_withdraw_status": "withdrawn",
+      "post_restart_status": "withdrawn"
+    }
+  ],
+  "vault_crypto_and_policy": {
+    "keys": {
+      "note": "Test-only Ed25519 keypairs for Nearnet v0.1 interoperability vectors",
+      "pkcs8_hex": "3051020101300506032b657004220420443613ec4107202a3cbe12cfede03bf8bc61ca7fddad078efdd1951abf8bc05f812100e20e55badd317c34aebaa28d4fe974d77ce6f763fe2e719ae69514466e207ca7",
+      "public_key_hex": "e20e55badd317c34aebaa28d4fe974d77ce6f763fe2e719ae69514466e207ca7",
+      "publisher_key_fp": "2750c9a196b2e2b2",
+      "rogue_pkcs8_hex": "3051020101300506032b657004220420926ae704246e8cc66cddf1899f789c7b44392700b0aa4416e3185dd27a8f8e57812100a02144575ff84012b27d742818f97ec38ccbc17e3e937e1646a3d4d81fe3e852",
+      "rogue_public_key_hex": "a02144575ff84012b27d742818f97ec38ccbc17e3e937e1646a3d4d81fe3e852"
+    },
+    "acl_rules": [
+      {
+        "origin": "earth.test",
+        "path_prefix": "/",
+        "audience": "mars-region",
+        "reach": true,
+        "store": true,
+        "serve": true,
+        "forward": true
+      },
+      {
+        "origin": "earth.test",
+        "path_prefix": "/staged",
+        "audience": "mars-region",
+        "reach": true,
+        "store": true,
+        "serve": false,
+        "forward": true
+      },
+      {
+        "origin": "earth.test",
+        "path_prefix": "/",
+        "audience": "other-region",
+        "reach": true,
+        "store": true,
+        "serve": true,
+        "forward": true
+      },
+      {
+        "origin": "global.test",
+        "path_prefix": "/",
+        "audience": "*",
+        "reach": true,
+        "store": false,
+        "serve": false,
+        "forward": true
+      }
+    ],
+    "acl_checks": [
+      {
+        "allowed": true,
+        "audience": "mars-region",
+        "op": "reach",
+        "origin": "global.test",
+        "path": "/"
+      },
+      {
+        "allowed": false,
+        "audience": "mars-region",
+        "op": "store",
+        "origin": "global.test",
+        "path": "/"
+      },
+      {
+        "allowed": true,
+        "audience": "mars-region",
+        "op": "store",
+        "origin": "earth.test",
+        "path": "/staged/doc"
+      },
+      {
+        "allowed": false,
+        "audience": "mars-region",
+        "op": "serve",
+        "origin": "earth.test",
+        "path": "/staged/doc"
+      },
+      {
+        "allowed": true,
+        "audience": "mars-region",
+        "op": "serve",
+        "origin": "earth.test",
+        "path": "/reference"
+      },
+      {
+        "allowed": false,
+        "audience": "unlisted-aud",
+        "op": "serve",
+        "origin": "earth.test",
+        "path": "/reference"
+      }
+    ],
+    "bundle_v1": {
+      "domain_prefix_hex": "6e6561726e65742d62756e646c652d763100",
+      "canonical_json_sha256": "45d17fbe9d6914cd312b6fde772eb258d877c178bf5f6e50427114634b0c9c4c",
+      "signing_input_sha256": "2e011171b5a538642d6985fcc30ae9caac10bba40c9fa7c6eba62065878db00c",
+      "signed_bundle": {
+        "payload": {
+          "audience": "mars-region",
+          "bundle_id": "bundle-earth-v1",
+          "expires_at": 1700003600,
+          "issued_at": 1700000000,
+          "items": [
+            {
+              "body_b64": null,
+              "body_utf8": "<h1>Reference Document v1</h1>",
+              "cache_control": "public, max-age=3600",
+              "content_type": "text/html",
+              "etag": "\"ref-v1\"",
+              "links": [
+                "/staged/doc"
+              ],
+              "online_only": false,
+              "path": "/reference",
+              "private_principal": null,
+              "title": "Reference Document",
+              "vary_headers": [],
+              "vary_values": {}
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "staged-not-yet-served",
+              "cache_control": "public, max-age=3600",
+              "content_type": "text/plain",
+              "etag": "\"staged-1\"",
+              "links": [],
+              "online_only": false,
+              "path": "/staged/doc",
+              "private_principal": null,
+              "title": "Staged Doc",
+              "vary_headers": [],
+              "vary_values": {}
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "dark-theme-payload",
+              "cache_control": "public, max-age=3600",
+              "content_type": "text/plain",
+              "etag": "\"var-dark\"",
+              "links": [],
+              "online_only": false,
+              "path": "/variant",
+              "private_principal": null,
+              "title": "Theme Variant",
+              "vary_headers": [
+                "X-Theme"
+              ],
+              "vary_values": {
+                "X-Theme": "dark"
+              }
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "secret-nonce",
+              "cache_control": "no-store",
+              "content_type": "text/plain",
+              "etag": null,
+              "links": [],
+              "online_only": false,
+              "path": "/nostore",
+              "private_principal": null,
+              "title": "No Store",
+              "vary_headers": [],
+              "vary_values": {}
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "user-private",
+              "cache_control": "private, max-age=60",
+              "content_type": "text/plain",
+              "etag": null,
+              "links": [],
+              "online_only": false,
+              "path": "/private",
+              "private_principal": "user-1",
+              "title": "Private",
+              "vary_headers": [],
+              "vary_values": {}
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "telemetry",
+              "cache_control": "public, max-age=60",
+              "content_type": "text/plain",
+              "etag": null,
+              "links": [],
+              "online_only": true,
+              "path": "/live-only",
+              "private_principal": null,
+              "title": "Online Only",
+              "vary_headers": [],
+              "vary_values": {}
+            }
+          ],
+          "origin": "earth.test",
+          "publisher_id": "pub-earth",
+          "version": 1
+        },
+        "signature_hex": "b174005d9ecb9aec3686380236cbcbf24b4cc2e5568ad987c7fee39d91b325322bf7d332e8b771428a2ff9837212d5f242f24900da2938fc2ae3f5e1deef8000"
+      },
+      "expected_ingest": {
+        "bundle_id": "bundle-earth-v1",
+        "ok": true,
+        "origin": "earth.test",
+        "skipped": [
+          {
+            "path": "/nostore",
+            "reason": "cache_control_no_store"
+          },
+          {
+            "path": "/private",
+            "reason": "private_principal_denied"
+          },
+          {
+            "path": "/live-only",
+            "reason": "online_only_not_storable"
+          }
+        ],
+        "stored_paths": [
+          "/reference",
+          "/staged/doc",
+          "/variant"
+        ],
+        "version": 1
+      }
+    },
+    "negative_ingests": {
+      "rogue_signed_bundle": {
+        "payload": {
+          "audience": "mars-region",
+          "bundle_id": "bundle-rogue-v1",
+          "expires_at": 1700003600,
+          "issued_at": 1700000000,
+          "items": [
+            {
+              "body_b64": null,
+              "body_utf8": "<h1>Reference Document v1</h1>",
+              "cache_control": "public, max-age=3600",
+              "content_type": "text/html",
+              "etag": "\"ref-v1\"",
+              "links": [
+                "/staged/doc"
+              ],
+              "online_only": false,
+              "path": "/reference",
+              "private_principal": null,
+              "title": "Reference Document",
+              "vary_headers": [],
+              "vary_values": {}
+            }
+          ],
+          "origin": "earth.test",
+          "publisher_id": "pub-rogue",
+          "version": 1
+        },
+        "signature_hex": "ce9e5d5c584179ff421133e9f760f6c08a30c4461c067a4c92b57d9691bf893221a872068a419b8a3f64097d13cd4c49307c4125569ac31a1c2525629a719105"
+      },
+      "rogue_expected_error_substr": "unauthorized_publisher_origin",
+      "tampered_signed_bundle": {
+        "payload": {
+          "audience": "mars-region",
+          "bundle_id": "bundle-earth-v1",
+          "expires_at": 1700099999,
+          "issued_at": 1700000000,
+          "items": [
+            {
+              "body_b64": null,
+              "body_utf8": "<h1>Reference Document v1</h1>",
+              "cache_control": "public, max-age=3600",
+              "content_type": "text/html",
+              "etag": "\"ref-v1\"",
+              "links": [
+                "/staged/doc"
+              ],
+              "online_only": false,
+              "path": "/reference",
+              "private_principal": null,
+              "title": "Reference Document",
+              "vary_headers": [],
+              "vary_values": {}
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "staged-not-yet-served",
+              "cache_control": "public, max-age=3600",
+              "content_type": "text/plain",
+              "etag": "\"staged-1\"",
+              "links": [],
+              "online_only": false,
+              "path": "/staged/doc",
+              "private_principal": null,
+              "title": "Staged Doc",
+              "vary_headers": [],
+              "vary_values": {}
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "dark-theme-payload",
+              "cache_control": "public, max-age=3600",
+              "content_type": "text/plain",
+              "etag": "\"var-dark\"",
+              "links": [],
+              "online_only": false,
+              "path": "/variant",
+              "private_principal": null,
+              "title": "Theme Variant",
+              "vary_headers": [
+                "X-Theme"
+              ],
+              "vary_values": {
+                "X-Theme": "dark"
+              }
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "secret-nonce",
+              "cache_control": "no-store",
+              "content_type": "text/plain",
+              "etag": null,
+              "links": [],
+              "online_only": false,
+              "path": "/nostore",
+              "private_principal": null,
+              "title": "No Store",
+              "vary_headers": [],
+              "vary_values": {}
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "user-private",
+              "cache_control": "private, max-age=60",
+              "content_type": "text/plain",
+              "etag": null,
+              "links": [],
+              "online_only": false,
+              "path": "/private",
+              "private_principal": "user-1",
+              "title": "Private",
+              "vary_headers": [],
+              "vary_values": {}
+            },
+            {
+              "body_b64": null,
+              "body_utf8": "telemetry",
+              "cache_control": "public, max-age=60",
+              "content_type": "text/plain",
+              "etag": null,
+              "links": [],
+              "online_only": true,
+              "path": "/live-only",
+              "private_principal": null,
+              "title": "Online Only",
+              "vary_headers": [],
+              "vary_values": {}
+            }
+          ],
+          "origin": "earth.test",
+          "publisher_id": "pub-earth",
+          "version": 1
+        },
+        "signature_hex": "b174005d9ecb9aec3686380236cbcbf24b4cc2e5568ad987c7fee39d91b325322bf7d332e8b771428a2ff9837212d5f242f24900da2938fc2ae3f5e1deef8000"
+      },
+      "tampered_expected_error_substr": "invalid_signature",
+      "replay_v1_expected_error_substr": "replay_rejected"
+    },
+    "queries": [
+      {
+        "name": "hit_valid",
+        "origin": "earth.test",
+        "path": "/reference",
+        "audience": "mars-region",
+        "now": 1700000120,
+        "uncertainty": 5,
+        "headers": {},
+        "expected_status": "hit",
+        "expected_allowed": true,
+        "expected_age_s": 120,
+        "expected_remaining_s": 3480,
+        "expected_publisher_key_fp": "2750c9a196b2e2b2"
+      },
+      {
+        "name": "acl_serve_denied",
+        "origin": "earth.test",
+        "path": "/staged/doc",
+        "audience": "mars-region",
+        "now": 1700000120,
+        "uncertainty": 5,
+        "headers": {},
+        "expected_status": "acl_serve_denied",
+        "expected_allowed": false,
+        "expected_age_s": null,
+        "expected_remaining_s": null,
+        "expected_publisher_key_fp": null
+      },
+      {
+        "name": "audience_denied",
+        "origin": "earth.test",
+        "path": "/reference",
+        "audience": "other-region",
+        "now": 1700000120,
+        "uncertainty": 5,
+        "headers": {},
+        "expected_status": "audience_denied",
+        "expected_allowed": false,
+        "expected_age_s": null,
+        "expected_remaining_s": null,
+        "expected_publisher_key_fp": null
+      },
+      {
+        "name": "vary_match",
+        "origin": "earth.test",
+        "path": "/variant",
+        "audience": "mars-region",
+        "now": 1700000120,
+        "uncertainty": 5,
+        "headers": {
+          "X-Theme": "dark"
+        },
+        "expected_status": "hit",
+        "expected_allowed": true,
+        "expected_age_s": 120,
+        "expected_remaining_s": 3480,
+        "expected_publisher_key_fp": "2750c9a196b2e2b2"
+      },
+      {
+        "name": "vary_mismatch",
+        "origin": "earth.test",
+        "path": "/variant",
+        "audience": "mars-region",
+        "now": 1700000120,
+        "uncertainty": 5,
+        "headers": {
+          "X-Theme": "light"
+        },
+        "expected_status": "vary_mismatch",
+        "expected_allowed": false,
+        "expected_age_s": null,
+        "expected_remaining_s": null,
+        "expected_publisher_key_fp": null
+      },
+      {
+        "name": "uncertain_clock_near_expiry",
+        "origin": "earth.test",
+        "path": "/reference",
+        "audience": "mars-region",
+        "now": 1700003595,
+        "uncertainty": 10,
+        "headers": {},
+        "expected_status": "uncertain_clock",
+        "expected_allowed": false,
+        "expected_age_s": null,
+        "expected_remaining_s": null,
+        "expected_publisher_key_fp": null
+      },
+      {
+        "name": "uncertain_clock_before_issued",
+        "origin": "earth.test",
+        "path": "/reference",
+        "audience": "mars-region",
+        "now": 1699999900,
+        "uncertainty": 10,
+        "headers": {},
+        "expected_status": "uncertain_clock",
+        "expected_allowed": false,
+        "expected_age_s": null,
+        "expected_remaining_s": null,
+        "expected_publisher_key_fp": null
+      },
+      {
+        "name": "expired",
+        "origin": "earth.test",
+        "path": "/reference",
+        "audience": "mars-region",
+        "now": 1700003600,
+        "uncertainty": 0,
+        "headers": {},
+        "expected_status": "expired",
+        "expected_allowed": false,
+        "expected_age_s": 3600,
+        "expected_remaining_s": 0,
+        "expected_publisher_key_fp": null
+      }
+    ],
+    "revalidation_304_within_grant": {
+      "now": 1700000150,
+      "expires_at": 1700003600,
+      "query_now": 1700000165,
+      "expected_status": "hit",
+      "expected_age_s": 15
+    },
+    "revocation_v1": {
+      "domain_prefix_hex": "6e6561726e65742d7265766f636174696f6e2d763100",
+      "canonical_json_sha256": "e17fbb04b9559cd27d355434ee2f1437c28308754336150ce353ac52d2389783",
+      "signing_input_sha256": "51aca1d8a83bc02ef84968ff3d6ed261879fde5a49f88ca2ca5c9965f4be67d6",
+      "signed_revocation": {
+        "payload": {
+          "issued_at": 1700000200,
+          "origin": "earth.test",
+          "publisher_id": "pub-earth",
+          "reason": "errata-recall",
+          "revocation_id": "rev-earth-001",
+          "revoke_before_version": null,
+          "revoke_bundle_id": "bundle-earth-v1",
+          "revoke_path": null,
+          "seq": 1
+        },
+        "signature_hex": "3edc672bd15344ae1c4f7b7445fae1eca3dcd20b0bc89e24bc972d9c315a4f29b5dbcac97831e15875a0a9c066b10ea6695f5df0a95825612cbe9e9c6c6e7a08"
+      },
+      "post_revocation_query_status": "revoked"
+    },
+    "action_lifecycle": {
+      "action_id": "act-vec-001",
+      "invalid_transition_error_substr": "invalid_transition",
+      "final_record": {
+        "action_id": "act-vec-001",
+        "attempts": 1,
+        "commit_seq": 1,
+        "committed_revision": 2,
+        "conflict_reason": null,
+        "created_at": 1700000300,
+        "deduplicated": true,
+        "expected_revision": 1,
+        "history": [
+          {
+            "at": 1700000300,
+            "from": null,
+            "note": "created locally",
+            "to": "queued"
+          },
+          {
+            "at": 1700000302,
+            "from": "queued",
+            "note": "dispatched",
+            "to": "in_flight"
+          },
+          {
+            "at": 1700000305,
+            "from": "in_flight",
+            "note": "link lost before ack",
+            "to": "uncertain"
+          },
+          {
+            "at": 1700000400,
+            "from": "uncertain",
+            "note": "reconciled via idempotency key",
+            "to": "confirmed"
+          }
+        ],
+        "origin": "earth.test",
+        "path": "/api/actions",
+        "payload": {
+          "item": "config-entry",
+          "qty": 2
+        },
+        "status": "confirmed",
+        "updated_at": 1700000400
+      }
+    }
+  }
+}

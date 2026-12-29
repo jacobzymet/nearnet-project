@@ -1,0 +1,123 @@
+\section{System Architecture and Implementation}
+\label{sec:arch}
+
+Eight Rust programs share a library (Table~\ref{tab:components}). The gateway, three simulators and replay driver use the same timing function, \code{nearnet::arrival\_us}. The archive transport combines the federation and vault modules. The simulated and live peers share frame validation and storage code, so replay can miss errors common to both.
+
+Python 3.13 scripts in \code{lab/} run the experiments. \code{Cargo.toml} lists the Rust dependencies.
+
+\begin{table*}[t]
+\centering
+\caption{Implemented Rust library and executable targets in the Nearnet repository.}
+\label{tab:components}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}L{2.3cm}L{3.4cm}Y@{}}
+\toprule
+\textbf{Target} & \textbf{Source Path} & \textbf{Core Mechanism and Enforced Invariants} \\
+\midrule
+\code{nearnet} (lib) & \code{src/lib.rs} & Exact integer-microsecond \code{arrival\_us} with checked overflow and ceiling bit serialization; shared library crate exporting all eight subsystem modules. \\
+\code{gate} & \code{src/gate/}, \code{src/bin/gate.rs} & Fixed allowlist HTTP \code{CONNECT} proxy carrying opaque TLS tunnels with per-chunk delay/rate pacing, cached route reloads, delay-scaled socket read timeouts, \code{down} outage sentinel, explicit backup-relay failover for new tunnels, byte/chunk meters, and an analytic \code{predict} CLI (computing exact causal latency bounds via \code{arrival\_us} for cold 3-RTT tunnel setup). \\
+\code{study} & \code{src/study/}, \code{src/bin/study.rs} & Deterministic SplitMix64 discrete-event regional cell simulator across 13 cases, 12 policies, 6 task classes, 3 fidelities (\code{flow}, \code{packet}, \code{aggregate}), and bit-exact CBOR checkpointing. \\
+\code{trunk} & \code{src/trunk/}, \code{src/bin/trunk.rs} & Memory-bounded deterministic shared-FIFO bottleneck simulator comparing competing regions up to $2 \times 10^9$ represented users against matched independent capacity and a per-task detailed reference. \\
+\code{vault} & \code{src/vault/}, \code{src/bin/vault.rs} & Ed25519 domain-separated bundle/revocation signing and verification, four-verb ACLs, \code{Cache-Control}/\code{Vary}/clock-uncertainty guards, local search, and persistent action FSM. \\
+\code{peer} & \code{src/fed/}, \code{src/bin/peer.rs} & Decentralized mutual-TLS 1.3 federation daemon with pinned leaf DER certificates, live hot reload, bounded durable queues, route ACLs, loop checks, and withdrawal eviction priority. \\
+\code{carriage} & \code{src/carriage/}, \code{src/bin/\allowbreak carriage.rs} & Integrated multi-hop peer-to-vault signed carriage daemon combining \code{peer} mTLS transport with \code{vault} Ed25519 verification, rejecting unsigned or non-public payloads end-to-end. \\
+\code{replay} & \code{src/replay/}, \code{src/bin/replay.rs} & Parity harness comparing an in-process virtual peer state machine (\code{VirtualFed}) against two live OS \code{peer} processes across six barriers using identical frame validation and durable storage, plus a packet queue and loss experiment. \\
+\code{orbit} & \code{src/orbit/}, \code{src/bin/orbit.rs} & Three-dimensional Keplerian ephemeris propagator, ray-sphere occultation, horizon masks, contact-plan builder, earliest-arrival Contact Graph Routing, and exhaustive brute-force verifier. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Core Wire Timing and Opaque Tunnel Gateway (\code{src/lib.rs}, \code{gate})}
+
+The emulator and simulation serialization model builds on a single pure function \code{arrival\_us(now, bytes, bps, light\_us, up)} in \code{src/lib.rs}, computing~\eqref{eq:arrival} with checked 64-bit arithmetic and returning \code{None} when the link is down, the rate is zero or an arithmetic operation overflows.
+The \code{gate} implementation (\code{src/gate/}, CLI shim \code{src/bin/gate.rs}) loads a JSON routing allowlist mapping destination authorities (such as \code{earth.test:443}) to tuples \code{(target, chain, delay\_us, rate\_bps)}, caching the parsed table when the route file bytes are unchanged.
+Every non-\code{CONNECT} method fails internally with permission denied and closes the socket without an HTTP reply, while any \code{CONNECT} authority absent from the allowlist receives \code{HTTP/1.1 403 Forbidden}.
+Once a route is matched, \code{gate} scales the client and upstream socket read timeout to $\max(90\,\text{s}, 3\tau + 30\,\text{s})$ so sustained high-delay tunnels are not severed by a fixed 90\,s idle timer.
+On an allowlisted tunnel the gateway serializes each chunk independently and rechecks route and outage state at intervals of at most 100\,ms during the modeled sleep. The emulator adds delay per chunk and direction. Concurrent sockets do not share a physical transmitter, and the byte counter omits lower-layer framing.
+Chained gateways (\code{chain == true}) forward \code{CONNECT} upstream across multi-hop paths (such as Mars gateway to relay gateway to Earth gateway) and meter transmitted wire bytes and chunks to disk for causal verification.
+A chained route entry may also list an ordered set of explicitly approved alternative relays; when establishing a new tunnel, \code{gate} fails over only on dial or unreachable transport failure and treats an explicit live relay policy refusal (\code{403}) as terminal without attempting backups.
+When the gateway detects a route interruption, it closes the tunnel without replaying application bytes on another relay.
+
+\subsection{Multi-Fidelity Regional Discrete-Event Simulator (\code{study})}
+
+The regional simulator advances an integer clock in microseconds. To generate each task, it applies the SplitMix64 mixing function to the seed, region, task index and a key for the attribute being drawn. This gives each policy the same sequence of requests. The output hashes in \code{results/profiles.json} let readers check whether a rerun reproduces the recorded streams byte for byte.
+
+Each region has eight users. After two hours of preparation in the nominal case, the region receives one task every two minutes for 20 hours. The catalog contains 64 objects. Their sizes cycle through 64, 128, 256 and 512\,KiB in order of object ID.
+
+In the nominal workload, lower IDs are more popular. After a user's first public task, a one-in-four draw can replace the sampled ID with the successor of that user's last public target, wrapping at 64. The predictor fetches this same successor after a successful public task. In the shift case, the base distribution moves by 32 IDs halfway through the run. Uniform and Wikipedia-weighted demand omit the successor rule.
+
+The fixed replica scans IDs in ascending order. The adaptive replica starts in that order, counts public requests and halves its integer counts at each refresh. Higher counts get priority, with lower IDs breaking ties. A simulated search specifies a target object. An indexed replica can answer if it holds a fresh copy. The experiment measures availability without evaluating search quality. Personal caches isolate users' entries but share one regional eviction budget. A personal cache miss on a stale entry incurs a cold fetch even when a real browser could revalidate.
+
+In the replica simulations, expiry stops a copy from serving reads. Its bytes still occupy storage until eviction or replacement. A fresh validation or delta reply can reuse those bytes only if the required version is still resident. A missing or mismatched base prevents installation. The simulator counts attempted replies, arrivals, installations and rejections separately. Only an installation counts as an update.
+
+Public reads account for 55\% of the sampling probability. Searches, private reads, writes and asynchronous jobs each account for 10\%. The remaining 5\% goes to local services. A task must finish by its deadline even when the answer is available locally. A cached copy must also remain fresh through delivery.
+
+At the end of each run, the simulator checks traffic accounting, energy, peak queue and storage use, and the count of invalid local hits:
+\begin{equation}
+  \begin{gathered}
+  B_{\text{used\_bg}} \le B_{\text{bg}} \le B_{\text{tot}}, \quad
+  B_{\text{up}} \le B_{\text{tot}}, \quad
+  E \le E_{\max}, \\
+  Q_{\text{peak}} \le Q_{\max}, \quad
+  S_{\text{peak}} \le C, \quad
+  V_{\text{viol}} = 0.
+  \end{gathered}
+  \label{eq:sim-invariants}
+\end{equation}
+A separate test varies the cache capacity across 99 seeds and checks that every remote completion takes at least $6\tau$. Each run of that test has 120 tasks.
+
+\paragraph{How the models differ.}
+Loss draws combine the seed, region, transfer type and event identifiers in order. Matching demand legs share draws across policies. The flow and packet models serialize each transfer as one unit. Both charge a 40-byte header for each packet of up to 1,200 payload bytes. If a transfer needs $k$ packets and each has loss probability $p$, the flow model draws once with failure probability $1-(1-p)^k$. The packet model draws separately for each packet and drops the transfer if any packet is lost. Neither model routes packets individually or simulates TCP congestion control.
+
+The aggregate model weights each eight-user cell by 125 million. I use two seeds to measure how far this smaller sample deviates from the ten-seed results. The simulator can save a midpoint checkpoint. Before resuming, it checks the format version and run inputs, including the rank weights when the workload uses them.
+
+\paragraph{Sharing a link.}
+The \code{trunk} simulator lets traffic in one region delay traffic in another. Its detailed engine schedules individual tasks. Its cohort engine groups tasks to keep memory use bounded as the population grows. Both start with the same counts for each task class and time interval. I compare a shared first-in, first-out queue with independent links that divide the same capacity among the regions.
+
+\subsection{Signed Archive and Action Engine (\code{vault})}
+
+The vault commits each change and its replay watermark in one transaction in \code{vault.sqlite3}. It verifies Ed25519 signatures with \code{ring}~\citep{rfc8032}. Bundles and withdrawals use distinct prefixes, \code{nearnet-bundle-v1\textbackslash 0} and \code{nearnet-revocation-v1\textbackslash 0}. A SHA-256 fingerprint identifies the publisher's key.
+
+Before accepting a bundle, the vault checks that the publisher is active and covers the origin. It verifies the signature and requires a newer version for every updated path. The grant must still be valid at $t + \delta_{\text{clk}}$, with no matching withdrawal. Each item must pass the \code{store} rule. The vault excludes \code{no-store}, \code{private} and \code{online\_only} items.
+
+On each read, the vault checks the publisher, audience, permissions and revocations again. Both $t - \delta_{\text{clk}} \ge \text{issued\_at}$ (and $\ge \text{revalidated\_at}$) and the strict upper bound $t + \delta_{\text{clk}} < \text{eff\_expires\_at}$ must hold within both the grant and the HTTP freshness period. Search passes each candidate through \code{query}, including the \code{Vary} check. An HTTP \code{304} response can refresh the validation time but cannot extend the signed grant.
+
+\subsection{Decentralized Federation and Integrated Signed Carriage (\code{peer}, \code{carriage})}
+
+Peers replicate records over TCP during scheduled contacts. Both sides must authenticate with TLS 1.3.
+Custom \code{PinnedClientVerifier} and \code{PinnedServerVerifier} instances match the peer's exact X.509 leaf certificate DER bytes against out-of-band pinned entries in \code{config.json}, requiring zero central CA and zero central registry.
+Frames use a 4-byte big-endian length prefix followed by strict JSON (\code{\#[serde(deny\_unknown\_fields)]}), capped at \code{MAX\_FRAME\_BYTES = 131072} and \code{MAX\_PAYLOAD\_BYTES = 65536} with \code{MAX\_HOPS = 16} and \code{IO\_TIMEOUT\_MS = 5000}.
+The \code{DurableStore} persists items, withdrawal tombstones, seen-item replay tables, per-peer queues, and counters atomically with \code{sync\_all()} and rename.
+When a standalone peer queue reaches \code{max\_queue\_items} (default 64) or \code{max\_queue\_bytes} (default 262,144), new \code{Publish} envelopes are dropped while \code{Withdraw} envelopes evict the oldest pending \code{Publish} entries when space can be recovered. Saturation by withdrawals and loss of contact can still delay delivery.
+
+In the Earth--relay--Mars experiment, each \code{carriage} node authenticates its neighbor over mTLS and passes the signed record to the vault for verification.
+Each hop verifies the signed export and requires reach and storage permission for each bundle item. Forwarding requires a separate grant. A relay can store content while refusing local service. Signed revocations are verified against publisher scope and replay records.
+Raw unsigned control publishes are forbidden, and any unprotected payload injected directly onto the wire gets a policy rejection before transport persistence. The worker checks queued grants and forwarding rights again at delivery. The transport receipt establishes custody only. A durable inbox and a receipt committed with the archive update allow restart recovery. If a peer queue fills, carriage retains pending work and rechecks export rights before retrying.
+
+\subsection{Orbital Ephemeris and Contact Graph Routing (\code{orbit})}
+
+The orbital simulator computes the positions of bodies and stations from Keplerian elements. It solves $M = E - e \sin E$ by Newton iteration with a stopping threshold of $10^{-13}$ radians on the step size. Surface stations rotate with their host body. A link must clear the station's minimum elevation and avoid the exclusion spheres of intervening bodies. In the Earth--Mars scenario, the Sun's exclusion radius is 4.8 million km. The simulator tests the segment between stations in three dimensions, so a path that crosses the Sun in projection can still be clear.
+
+The bundled scenarios sample visibility every 20 or 120 seconds. When visibility changes between samples, bisection narrows the transition interval to at most 0.1 seconds. A contact or interruption that falls entirely between samples can escape detection. The simulator subtracts scheduled outages and reserves acquisition time at the start of each remaining window. Link rates can scale with inverse squared distance. The configured overhead reduces the payload rate.
+
+The simulator compares four routing policies on the same contact plan. Contact Graph Routing uses a time-dependent shortest-path search to estimate the earliest arrival given current queues and scheduled contacts. It makes no reservation for downstream hops. The \code{orbit verify} command checks analytic arrival times to one clock tick and compares the search with exhaustive enumeration on graphs of three to five nodes.
+
+\subsection{Tracing a Read in the Dashboard}
+\label{sec:inspection}
+
+A read from Mars can finish sooner by taking a longer route. I traced request~\#20 in the bundled Earth--Mars scenario (Figure~\ref{fig:read-timeline}). Under Static DTN, Jezero sends the request directly to Goldstone. The request waits almost ten hours at Jezero before transmission begins. Direct Live and Contact Routing both send it immediately through the Mars orbiter, the $L_4$ relay and Madrid. The longer path adds about 12 minutes of round-trip light time but avoids the wait. Cache + Contact Routing finds the object at Jezero and sends no bytes over the network.
+
+\begin{figure}[htb]
+\centering
+{\input{read-timeline.tex}}
+\caption{Elapsed time for one simulated read (request~\#20). The bars separate waiting from transmission and propagation, summed over both directions. The local read finishes in 1\,ms, below the resolution of the axis.}
+\label{fig:read-timeline}
+\end{figure}
+
+To repeat the comparison, run \code{make dashboard}, open \emph{Request timelines} in the default Earth--Mars scenario and select request~\#20. Switching policies preserves the request ID. Each hop lists the wait before transmission, the time to transmit the bytes and the signal's travel time. The 2D and 3D views show the stations along the route. Changing a scheduled outage reruns \code{orbit} with a new contact plan. The saved regional and shared-link results remain unchanged.
+
+The architecture explorer at \code{/architecture} connects these operations to the code. In the Routing view, \emph{Run a local comparison} selects the first read served from cache (here, \#20) and matches its ID across all four policies. It always uses the original scenario. Browsing, Archives and Checkout trace a repeat visit, a signed withdrawal and a lost acknowledgment. In Archives, the link goes down before Earth signs the withdrawal. The relay queues it while the vault on Mars continues to serve the page. The Research view follows an experiment from its inputs to a table or figure.
+
+The explorer illustrates event order. For live timings, choose \emph{Browser demo} in either view and run \code{make demo} in a second terminal. This opens a separate Firefox session. Its console uses events from the gateways and signed archive transfers to show traffic on each hop without inspecting encrypted payloads.

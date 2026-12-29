@@ -1,0 +1,83 @@
+Nearnet
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This source repository contains original Nearnet source code and does not
+vendor third-party software libraries. Complete dependency provenance and
+reproducible audit details are maintained in THIRD_PARTY.md and lab/licenses.py.
+
+================================================================================
+NOTICES FOR COMPILED RUST BINARY DISTRIBUTIONS
+================================================================================
+
+When Nearnet Rust binaries (gate, study, trunk, orbit, peer, vault, carriage, replay) are compiled and
+distributed in Object form, they statically link third-party Rust crates whose
+applicable redistribution notices include the following (verbatim license texts
+are preserved under licenses/rust/):
+
+1. ring 0.17.14 (Apache-2.0 AND ISC)
+   Copyright 2015-2025 Brian Smith.
+   Includes code sourced from BoringSSL under the Apache License, Version 2.0
+   and the ISC license, code from fiat-crypto (Copyright 2015-2020 the
+   fiat-crypto authors, Apache-2.0), and code from once_cell (Apache-2.0 / MIT).
+   See licenses/rust/ring-0.17.14/LICENSE, LICENSE-BoringSSL,
+   LICENSE-other-bits, third_party/fiat/LICENSE, and
+   src/polyfill/once_cell/LICENSE-MIT.
+
+2. rustls-webpki 0.103.17 (ISC)
+   Copyright 2015 Brian Smith.
+   See licenses/rust/rustls-webpki-0.103.17/LICENSE.
+
+3. untrusted 0.9.0 (ISC)
+   Copyright 2015-2016 Brian Smith.
+   See licenses/rust/untrusted-0.9.0/LICENSE.txt.
+
+4. subtle 2.6.1 (BSD-3-Clause)
+   Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence.
+   Copyright (c) 2016-2024 Isis Agora Lovecruft.
+   See licenses/rust/subtle-2.6.1/LICENSE.
+
+5. zmij 1.0.23 (MIT)
+   See licenses/rust/zmij-1.0.23/LICENSE-MIT.
+
+6. rusqlite 0.32.1 and libsqlite3-sys 0.30.1 (MIT)
+   Copyright (c) 2014-2021 The rusqlite developers
+   See licenses/rust/rusqlite-0.32.1/LICENSE and
+   licenses/rust/libsqlite3-sys-0.30.1/LICENSE.
+   The bundled SQLite amalgamation is in the public domain.
+
+7. fallible-iterator 0.3.0 and fallible-streaming-iterator 0.1.9
+   Used under Apache-2.0. Alternative MIT notices are preserved in
+   licenses/rust/fallible-iterator-0.3.0/ and
+   licenses/rust/fallible-streaming-iterator-0.1.9/.
+
+Dual- or multi-licensed runtime crates offering Apache-2.0 (such as rustls,
+rustls-pemfile, rustls-pki-types, serde, serde_core, serde_json, ciborium,
+ciborium-io, ciborium-ll, cfg-if, getrandom, half, itoa, libc, once_cell,
+zerocopy, and zeroize) are used under Apache-2.0; their upstream MIT/ISC/BSD
+texts are also preserved under licenses/rust/ for completeness. memchr 2.8.3 is
+dual-licensed under Unlicense OR MIT (see licenses/rust/memchr-2.8.3/).
+
+================================================================================
+NOTICES FOR COMPILED DASHBOARD BUNDLES
+================================================================================
+
+When the Nearnet dashboard is built with `esbuild --bundle` into
+dashboard/dist/app.js and dashboard/dist/app.css and distributed, those bundles
+include the following MIT-licensed packages (verbatim texts under licenses/npm/):
+
+1. bootstrap 5.3.9 (MIT)
+   Copyright (c) 2011-2026 The Bootstrap Authors.
+   See licenses/npm/bootstrap-5.3.9/LICENSE.
+
+2. @popperjs/core 2.11.8 (MIT)
+   Copyright (c) 2019 Federico Zivolo.
+   See licenses/npm/popperjs-core-2.11.8/LICENSE.md.
+
+================================================================================
+EXTERNAL DATA PROVENANCE
+================================================================================
+
+data/ranks.json contains 64 aggregate integer view counts from Wikimedia
+Analytics (English Wikipedia top pageviews, 2025-01-01, all access, ranks 4-67)
+used solely as synthetic popularity weights. It contains no article text or
+personal data. See data/README.md.

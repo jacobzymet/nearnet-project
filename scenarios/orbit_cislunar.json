@@ -1,0 +1,219 @@
+{
+  "name": "Cislunar South Pole & Lunar Gateway",
+  "description": "Earth-Moon cislunar operations anchored to 2026-Jan-01 TDB lunar osculating elements. Shackleton Crater experiences Earth horizon occlusion and routes via an elliptical Lunar Gateway relay and Earth GEO relay.",
+  "epoch_iso": "2026-01-01T00:00:00Z",
+  "seed": 1,
+  "duration_s": 86400,
+  "contact_step_s": 120,
+  "trajectory_samples": 180,
+  "bodies": [
+    {
+      "id": "earth",
+      "name": "Earth",
+      "parent": null,
+      "radius_km": 6371.0,
+      "occult_radius_km": 6371.0,
+      "rotation_period_s": 86164.1,
+      "prime_meridian_deg": 100.46,
+      "obliquity_deg": 23.44,
+      "color": "#4da6ff",
+      "orbit": null
+    },
+    {
+      "id": "moon",
+      "name": "Moon",
+      "parent": "earth",
+      "radius_km": 1737.4,
+      "occult_radius_km": 1737.4,
+      "rotation_period_s": 2360591.5,
+      "prime_meridian_deg": 0.0,
+      "obliquity_deg": 6.68,
+      "color": "#cbd5e1",
+      "orbit": {
+        "semi_major_axis_km": 384468.8281472882,
+        "eccentricity": 0.06293561497195871,
+        "inclination_deg": 5.059611621985408,
+        "raan_deg": 340.5845982761508,
+        "arg_periapsis_deg": 101.0339102065899,
+        "mean_anomaly_deg": 346.5525015153548,
+        "mu_km3_s2": 403503.23562548013
+      }
+    }
+  ],
+  "stations": [
+    {
+      "id": "earth_houston",
+      "name": "Earth Authority (Houston)",
+      "role": "authority",
+      "kind": "surface",
+      "body": "earth",
+      "lat_deg": 29.5593,
+      "lon_deg": -95.09,
+      "alt_km": 0.1,
+      "cache_bytes": 134217728,
+      "color": "#38bdf8"
+    },
+    {
+      "id": "earth_canberra",
+      "name": "DSN Canberra",
+      "role": "relay",
+      "kind": "surface",
+      "body": "earth",
+      "lat_deg": -35.4014,
+      "lon_deg": 148.9817,
+      "alt_km": 0.6,
+      "cache_bytes": 67108864,
+      "color": "#60a5fa"
+    },
+    {
+      "id": "earth_geo",
+      "name": "Earth GEO Relay",
+      "role": "relay",
+      "kind": "orbit",
+      "parent": "earth",
+      "orbit": {
+        "semi_major_axis_km": 42164.0,
+        "eccentricity": 0.001,
+        "inclination_deg": 1.0,
+        "raan_deg": 0.0,
+        "arg_periapsis_deg": 0.0,
+        "mean_anomaly_deg": 20.0,
+        "mu_km3_s2": 398600.4418
+      },
+      "cache_bytes": 67108864,
+      "color": "#a855f7"
+    },
+    {
+      "id": "lunar_gateway",
+      "name": "Lunar Gateway Relay",
+      "role": "relay",
+      "kind": "orbit",
+      "parent": "moon",
+      "orbit": {
+        "semi_major_axis_km": 11500.0,
+        "eccentricity": 0.58,
+        "inclination_deg": 86.0,
+        "raan_deg": 45.0,
+        "arg_periapsis_deg": 90.0,
+        "mean_anomaly_deg": 150.0,
+        "mu_km3_s2": 4904.8695
+      },
+      "cache_bytes": 67108864,
+      "color": "#facc15"
+    },
+    {
+      "id": "shackleton_base",
+      "name": "Lunar South Pole (Shackleton)",
+      "role": "client",
+      "kind": "surface",
+      "body": "moon",
+      "lat_deg": -72.0,
+      "lon_deg": -155.0,
+      "alt_km": 0.5,
+      "cache_bytes": 67108864,
+      "color": "#34d399"
+    }
+  ],
+  "links": [
+    {
+      "id": "earth_fiber",
+      "from": "earth_houston",
+      "to": "earth_canberra",
+      "bps": 1000000000,
+      "bidirectional": true,
+      "min_elevation_deg": -90.0
+    },
+    {
+      "id": "direct_lunar_houston",
+      "from": "shackleton_base",
+      "to": "earth_houston",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "lunar_prox_gateway",
+      "from": "shackleton_base",
+      "to": "lunar_gateway",
+      "bps": 10000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "gateway_to_geo",
+      "from": "lunar_gateway",
+      "to": "earth_geo",
+      "bps": 8000000,
+      "bidirectional": true,
+      "min_elevation_deg": 0.0
+    },
+    {
+      "id": "gateway_to_canberra",
+      "from": "lunar_gateway",
+      "to": "earth_canberra",
+      "bps": 6000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "geo_to_houston",
+      "from": "earth_geo",
+      "to": "earth_houston",
+      "bps": 25000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "geo_to_canberra",
+      "from": "earth_geo",
+      "to": "earth_canberra",
+      "bps": 25000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    }
+  ],
+  "populations": [
+    {
+      "id": "cacheable_docs",
+      "name": "Cacheable Reference Docs",
+      "source_station": "shackleton_base",
+      "destination_station": "earth_houston",
+      "request_count": 40,
+      "req_bytes": 4096,
+      "resp_bytes": 524288,
+      "write_fraction": 0.1,
+      "cacheable_fraction": 0.85,
+      "catalog_size": 8,
+      "ttl_s": 21600,
+      "deadline_s": 28800,
+      "start_offset_s": 300,
+      "window_s": 75600
+    },
+    {
+      "id": "lunar_telemetry",
+      "name": "Authoritative Telemetry & Writes",
+      "source_station": "shackleton_base",
+      "destination_station": "earth_houston",
+      "request_count": 24,
+      "req_bytes": 1048576,
+      "resp_bytes": 8192,
+      "write_fraction": 0.7,
+      "cacheable_fraction": 0.15,
+      "catalog_size": 12,
+      "ttl_s": 3600,
+      "deadline_s": 28800,
+      "start_offset_s": 900,
+      "window_s": 75600
+    }
+  ],
+  "outages": [
+    {
+      "id": "out_lunar_horizon_shadow",
+      "link_id": "direct_lunar_houston",
+      "start_s": 18000,
+      "end_s": 39600,
+      "reason": "lunar_ridge_shadowing"
+    }
+  ],
+  "edits": []
+}

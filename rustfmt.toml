@@ -1,0 +1,2 @@
+# Keep simple expressions together within the standard 100-column limit.
+use_small_heuristics = "Max"

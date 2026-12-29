@@ -1,0 +1,779 @@
+{
+  "schema_version": "1.1",
+  "retrieved_utc": "2026-12-27T08:40:29Z",
+  "osculating_elements_epoch": "2026-Jan-01 00:00 TDB",
+  "epoch_iso": "2026-01-01T00:00:00Z",
+  "epoch_jd": 2461041.5,
+  "reference_frame": "ICRF",
+  "reference_plane": "Ecliptic J2000",
+  "speed_of_light_km_s": 299792.458,
+  "threshold_pct": 5.0,
+  "environment": {
+    "command": ".venv/bin/python lab/validate_horizons.py",
+    "python_version": "CPython 3.13.5",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "orbit_binary": "target/release/orbit"
+  },
+  "data_hashes": {
+    "horizons_earth_elements_sha256": "ca933f13db9c02428c5689d3d7619baae0d401db0a6fe7c2b6ea5ca6f9d245f6",
+    "horizons_mars_elements_sha256": "64c0e30083584421fc3eb6d8df972835dc256874c681b131ac795bfebc0db2c1",
+    "horizons_moon_elements_sha256": "16c745b4396ede093fd8a266c017982921e74109b8be84a1246753396a35810a",
+    "horizons_earth_vectors_sha256": "84f8c9f7c974a20570ecf01e98e5b6554757ff5eeb098b77e4a910c74210c7a6",
+    "horizons_mars_vectors_sha256": "fd3072247a3a2a2a66f32222d887df4fa57eb1bbb96710aa5e1e1ed47b967e0c",
+    "horizons_moon_vectors_sha256": "b46a8447d1ca37762e5207ab18ca5f395c04c77529e7d06301bf0e48a089d8dc",
+    "orbit_binary_sha256": "c5589528d80d9fb50b35288fbf6d6cdd1742ece17d530231c994dbacde0b1ddd",
+    "validation_scenario_sha256": "a622562a2766706bca78d177aca06b161faaa11d9f79a214297991f6e71e7b42",
+    "rust_ephemeris_heliocentric_sha256": "e32758b433e4b9ee32bdf6eebc736c617945ac3b364d086d3b642ee3485ec2ff",
+    "rust_ephemeris_lunar_sha256": "caaadfb407f6ffd078d3446cac01a7bbdc232d6b702d90754c58cf312632db15",
+    "comparisons_sha256": "062b8fa98988ec11eb880c535a599561cb3d6fab8dd185d16f8eba8d488ad965"
+  },
+  "summary": {
+    "total_samples": 28,
+    "flagged_gt_5pct_count": 0,
+    "all_within_5pct": true,
+    "max_relative_position_error_pct": 3.97616,
+    "max_relative_distance_error_pct": 1.70147,
+    "notes": "Two-body Keplerian propagation from NASA JPL Horizons osculating elements at epoch 2026-Jan-01 00:00 TDB (reference plane Ecliptic J2000, ICRF) compared against Horizons vectors using each element set's Keplerian GM. The Earth-Mars baseline is derived from the two heliocentric vectors. Kernel identifiers are recorded in the query headers."
+  },
+  "osculating_elements_2026_jan_01_tdb": {
+    "epoch": "2026-Jan-01 00:00 TDB",
+    "reference_frame": "ICRF",
+    "reference_plane": "Ecliptic J2000",
+    "earth_at_sun": {
+      "mu_km3_s2": 132712838641.71489,
+      "eccentricity": 0.01591429536350342,
+      "semi_major_axis_km": 149477430.1325314,
+      "inclination_deg": 0.003549055731418342,
+      "raan_deg": 177.6179030721728,
+      "arg_periapsis_deg": 286.3568704502947,
+      "mean_anomaly_deg": 356.3524337712979
+    },
+    "mars_at_sun": {
+      "mu_km3_s2": 132712482869.65425,
+      "eccentricity": 0.09348461380205672,
+      "semi_major_axis_km": 227941421.6480371,
+      "inclination_deg": 1.847490422989131,
+      "raan_deg": 49.48317173608726,
+      "arg_periapsis_deg": 286.6231771776422,
+      "mean_anomaly_deg": 315.8219093418334
+    },
+    "moon_at_earth": {
+      "mu_km3_s2": 403503.2356254801,
+      "eccentricity": 0.06293561497195871,
+      "semi_major_axis_km": 384468.8281472882,
+      "inclination_deg": 5.059611621985408,
+      "raan_deg": 340.5845982761508,
+      "arg_periapsis_deg": 101.0339102065899,
+      "mean_anomaly_deg": 346.5525015153548
+    }
+  },
+  "provenance": [
+    {
+      "purpose": "Earth@Sun osculating elements at epoch 2026-Jan-01 00:00 TDB (plane: Ecliptic J2000)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='399'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='ELEMENTS'&CENTER='500@10'&OUT_UNITS='KM-S'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='ICRF'&START_TIME='2026-01-01'&STOP_TIME='2026-01-02'&STEP_SIZE='1d'",
+      "response_sha256": "ca933f13db9c02428c5689d3d7619baae0d401db0a6fe7c2b6ea5ca6f9d245f6",
+      "signature": {
+        "version": "1.2",
+        "source": "NASA/JPL Horizons API"
+      },
+      "header": "Target body name: Earth (399)                     {source: DE441} | Center body name: Sun (10)                        {source: DE441}"
+    },
+    {
+      "purpose": "Mars@Sun osculating elements at epoch 2026-Jan-01 00:00 TDB (plane: Ecliptic J2000)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='499'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='ELEMENTS'&CENTER='500@10'&OUT_UNITS='KM-S'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='ICRF'&START_TIME='2026-01-01'&STOP_TIME='2026-01-02'&STEP_SIZE='1d'",
+      "response_sha256": "64c0e30083584421fc3eb6d8df972835dc256874c681b131ac795bfebc0db2c1",
+      "signature": {
+        "version": "1.2",
+        "source": "NASA/JPL Horizons API"
+      },
+      "header": "Target body name: Mars (499)                      {source: mar099} | Center body name: Sun (10)                        {source: DE441}"
+    },
+    {
+      "purpose": "Moon@Earth osculating elements at epoch 2026-Jan-01 00:00 TDB (plane: Ecliptic J2000)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='301'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='ELEMENTS'&CENTER='500@399'&OUT_UNITS='KM-S'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='ICRF'&START_TIME='2026-01-01'&STOP_TIME='2026-01-02'&STEP_SIZE='1d'",
+      "response_sha256": "16c745b4396ede093fd8a266c017982921e74109b8be84a1246753396a35810a",
+      "signature": {
+        "source": "NASA/JPL Horizons API",
+        "version": "1.2"
+      },
+      "header": "Target body name: Moon (301)                      {source: DE441} | Center body name: Earth (399)                     {source: DE441}"
+    },
+    {
+      "purpose": "Earth@Sun reference vectors (2026-01-01..2026-07-01, step 30d, plane: Ecliptic J2000)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='399'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&CENTER='500@10'&OUT_UNITS='KM-S'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='ICRF'&VEC_TABLE='1'&START_TIME='2026-01-01'&STOP_TIME='2026-07-01'&STEP_SIZE='30d'",
+      "response_sha256": "84f8c9f7c974a20570ecf01e98e5b6554757ff5eeb098b77e4a910c74210c7a6",
+      "signature": {
+        "source": "NASA/JPL Horizons API",
+        "version": "1.2"
+      },
+      "header": "Target body name: Earth (399)                     {source: DE441} | Center body name: Sun (10)                        {source: DE441}"
+    },
+    {
+      "purpose": "Mars@Sun reference vectors (2026-01-01..2026-07-01, step 30d, plane: Ecliptic J2000)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='499'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&CENTER='500@10'&OUT_UNITS='KM-S'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='ICRF'&VEC_TABLE='1'&START_TIME='2026-01-01'&STOP_TIME='2026-07-01'&STEP_SIZE='30d'",
+      "response_sha256": "fd3072247a3a2a2a66f32222d887df4fa57eb1bbb96710aa5e1e1ed47b967e0c",
+      "signature": {
+        "version": "1.2",
+        "source": "NASA/JPL Horizons API"
+      },
+      "header": "Target body name: Mars (499)                      {source: mar099} | Center body name: Sun (10)                        {source: DE441}"
+    },
+    {
+      "purpose": "Moon@Earth reference vectors (2026-01-01..2026-01-25, step 4d, plane: Ecliptic J2000)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='301'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&CENTER='500@399'&OUT_UNITS='KM-S'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='ICRF'&VEC_TABLE='1'&START_TIME='2026-01-01'&STOP_TIME='2026-01-25'&STEP_SIZE='4d'",
+      "response_sha256": "b46a8447d1ca37762e5207ab18ca5f395c04c77529e7d06301bf0e48a089d8dc",
+      "signature": {
+        "version": "1.2",
+        "source": "NASA/JPL Horizons API"
+      },
+      "header": "Target body name: Moon (301)                      {source: DE441} | Center body name: Earth (399)                     {source: DE441}"
+    }
+  ],
+  "comparisons": [
+    {
+      "case": "Earth@Sun",
+      "epoch_label": "A.D. 2026-Jan-01 00:00:00.0000",
+      "t_days": 0.0,
+      "horizons_vec_km": [
+        -26072138.448,
+        144774673.821,
+        -8892.862
+      ],
+      "nearnet_vec_km": [
+        -26072138.448,
+        144774673.821,
+        -8892.862
+      ],
+      "horizons_distance_km": 147103578.007,
+      "nearnet_distance_km": 147103578.007,
+      "horizons_light_s": 490.6847,
+      "nearnet_light_s": 490.6847,
+      "position_error_km": 0.0,
+      "relative_position_error_pct": 0.0,
+      "relative_distance_error_pct": 0.0,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Mars@Sun",
+      "epoch_label": "A.D. 2026-Jan-01 00:00:00.0000",
+      "t_days": 0.0,
+      "horizons_vec_km": [
+        50949994.462,
+        -207492548.242,
+        -5597537.455
+      ],
+      "nearnet_vec_km": [
+        50949994.462,
+        -207492548.242,
+        -5597537.455
+      ],
+      "horizons_distance_km": 213729717.019,
+      "nearnet_distance_km": 213729717.019,
+      "horizons_light_s": 712.9256,
+      "nearnet_light_s": 712.9256,
+      "position_error_km": 0.0,
+      "relative_position_error_pct": 0.0,
+      "relative_distance_error_pct": 0.0,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth-Mars Baseline",
+      "epoch_label": "A.D. 2026-Jan-01 00:00:00.0000",
+      "t_days": 0.0,
+      "horizons_vec_km": [
+        77022132.91,
+        -352267222.063,
+        -5588644.593
+      ],
+      "nearnet_vec_km": [
+        77022132.91,
+        -352267222.063,
+        -5588644.593
+      ],
+      "horizons_distance_km": 360632552.117,
+      "nearnet_distance_km": 360632552.117,
+      "horizons_light_s": 1202.9407,
+      "nearnet_light_s": 1202.9407,
+      "position_error_km": 0.0,
+      "relative_position_error_pct": 0.0,
+      "relative_distance_error_pct": 0.0,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth@Sun",
+      "epoch_label": "A.D. 2026-Jan-31 00:00:00.0000",
+      "t_days": 30.0,
+      "horizons_vec_km": [
+        -96199367.343,
+        111651059.251,
+        -6480.324
+      ],
+      "nearnet_vec_km": [
+        -96169657.159,
+        111634370.248,
+        -6661.366
+      ],
+      "horizons_distance_km": 147378008.37,
+      "nearnet_distance_km": 147345972.538,
+      "horizons_light_s": 491.6001,
+      "nearnet_light_s": 491.4933,
+      "position_error_km": 34077.128,
+      "relative_position_error_pct": 0.02312,
+      "relative_distance_error_pct": 0.02174,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Mars@Sun",
+      "epoch_label": "A.D. 2026-Jan-31 00:00:00.0000",
+      "t_days": 30.0,
+      "horizons_vec_km": [
+        110971385.212,
+        -177839167.639,
+        -6447930.046
+      ],
+      "nearnet_vec_km": [
+        110971337.733,
+        -177839071.32,
+        -6447937.799
+      ],
+      "horizons_distance_km": 209721228.502,
+      "nearnet_distance_km": 209721121.941,
+      "horizons_light_s": 699.5547,
+      "nearnet_light_s": 699.5544,
+      "position_error_km": 107.665,
+      "relative_position_error_pct": 5e-05,
+      "relative_distance_error_pct": 5e-05,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth-Mars Baseline",
+      "epoch_label": "A.D. 2026-Jan-31 00:00:00.0000",
+      "t_days": 30.0,
+      "horizons_vec_km": [
+        207170752.555,
+        -289490226.89,
+        -6441449.722
+      ],
+      "nearnet_vec_km": [
+        207140994.893,
+        -289473441.567,
+        -6441276.433
+      ],
+      "horizons_distance_km": 356041857.727,
+      "nearnet_distance_km": 356010891.94,
+      "horizons_light_s": 1187.6278,
+      "nearnet_light_s": 1187.5245,
+      "position_error_km": 34165.707,
+      "relative_position_error_pct": 0.0096,
+      "relative_distance_error_pct": 0.0087,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth@Sun",
+      "epoch_label": "A.D. 2026-Mar-02 00:00:00.0000",
+      "t_days": 60.0,
+      "horizons_vec_km": [
+        -140207350.684,
+        48149142.457,
+        -2226.658
+      ],
+      "nearnet_vec_km": [
+        -140133566.728,
+        48098234.721,
+        -2615.979
+      ],
+      "horizons_distance_km": 148244531.468,
+      "nearnet_distance_km": 148158215.142,
+      "horizons_light_s": 494.4905,
+      "nearnet_light_s": 494.2026,
+      "position_error_km": 89642.743,
+      "relative_position_error_pct": 0.06047,
+      "relative_distance_error_pct": 0.05823,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Mars@Sun",
+      "epoch_label": "A.D. 2026-Mar-02 00:00:00.0000",
+      "t_days": 60.0,
+      "horizons_vec_km": [
+        160327938.163,
+        -131189745.754,
+        -6680617.71
+      ],
+      "nearnet_vec_km": [
+        160327791.967,
+        -131189244.446,
+        -6680647.518
+      ],
+      "horizons_distance_km": 207268974.523,
+      "nearnet_distance_km": 207268545.096,
+      "horizons_light_s": 691.3749,
+      "nearnet_light_s": 691.3734,
+      "position_error_km": 523.041,
+      "relative_position_error_pct": 0.00025,
+      "relative_distance_error_pct": 0.00021,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth-Mars Baseline",
+      "epoch_label": "A.D. 2026-Mar-02 00:00:00.0000",
+      "t_days": 60.0,
+      "horizons_vec_km": [
+        300535288.847,
+        -179338888.212,
+        -6678391.052
+      ],
+      "nearnet_vec_km": [
+        300461358.695,
+        -179287479.167,
+        -6678031.538
+      ],
+      "horizons_distance_km": 350040708.453,
+      "nearnet_distance_km": 349950888.497,
+      "horizons_light_s": 1167.6101,
+      "nearnet_light_s": 1167.3105,
+      "position_error_km": 90048.246,
+      "relative_position_error_pct": 0.02573,
+      "relative_distance_error_pct": 0.02566,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth@Sun",
+      "epoch_label": "A.D. 2026-Apr-01 00:00:00.0000",
+      "t_days": 90.0,
+      "horizons_vec_km": [
+        -146758894.799,
+        -28294380.701,
+        2658.867
+      ],
+      "nearnet_vec_km": [
+        -146591504.375,
+        -28386083.561,
+        2134.199
+      ],
+      "horizons_distance_km": 149461517.418,
+      "nearnet_distance_km": 149314563.587,
+      "horizons_light_s": 498.55,
+      "nearnet_light_s": 498.0598,
+      "position_error_km": 190864.465,
+      "relative_position_error_pct": 0.1277,
+      "relative_distance_error_pct": 0.09832,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Mars@Sun",
+      "epoch_label": "A.D. 2026-Apr-01 00:00:00.0000",
+      "t_days": 90.0,
+      "horizons_vec_km": [
+        193782670.779,
+        -71561422.827,
+        -6251371.139
+      ],
+      "nearnet_vec_km": [
+        193782276.319,
+        -71560019.245,
+        -6251424.001
+      ],
+      "horizons_distance_km": 206668431.001,
+      "nearnet_distance_km": 206667576.731,
+      "horizons_light_s": 689.3717,
+      "nearnet_light_s": 689.3688,
+      "position_error_km": 1458.916,
+      "relative_position_error_pct": 0.00071,
+      "relative_distance_error_pct": 0.00041,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth-Mars Baseline",
+      "epoch_label": "A.D. 2026-Apr-01 00:00:00.0000",
+      "t_days": 90.0,
+      "horizons_vec_km": [
+        340541565.578,
+        -43267042.126,
+        -6254030.006
+      ],
+      "nearnet_vec_km": [
+        340373780.694,
+        -43173935.684,
+        -6253558.2
+      ],
+      "horizons_distance_km": 343336143.906,
+      "nearnet_distance_km": 343157990.285,
+      "horizons_light_s": 1145.2461,
+      "nearnet_light_s": 1144.6518,
+      "position_error_km": 191887.466,
+      "relative_position_error_pct": 0.05589,
+      "relative_distance_error_pct": 0.05189,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth@Sun",
+      "epoch_label": "A.D. 2026-May-01 00:00:00.0000",
+      "t_days": 120.0,
+      "horizons_vec_km": [
+        -114970771.919,
+        -97432435.725,
+        6843.554
+      ],
+      "nearnet_vec_km": [
+        -114640392.651,
+        -97515738.232,
+        6330.317
+      ],
+      "horizons_distance_km": 150702879.779,
+      "nearnet_distance_km": 150504946.331,
+      "horizons_light_s": 502.6907,
+      "nearnet_light_s": 502.0305,
+      "position_error_km": 340719.873,
+      "relative_position_error_pct": 0.22609,
+      "relative_distance_error_pct": 0.13134,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Mars@Sun",
+      "epoch_label": "A.D. 2026-May-01 00:00:00.0000",
+      "t_days": 120.0,
+      "horizons_vec_km": [
+        207874683.23,
+        -4776711.105,
+        -5197344.749
+      ],
+      "nearnet_vec_km": [
+        207873757.242,
+        -4773959.103,
+        -5197413.948
+      ],
+      "horizons_distance_km": 207994503.027,
+      "nearnet_distance_km": 207993516.118,
+      "horizons_light_s": 693.795,
+      "nearnet_light_s": 693.7917,
+      "position_error_km": 2904.438,
+      "relative_position_error_pct": 0.0014,
+      "relative_distance_error_pct": 0.00047,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth-Mars Baseline",
+      "epoch_label": "A.D. 2026-May-01 00:00:00.0000",
+      "t_days": 120.0,
+      "horizons_vec_km": [
+        322845455.148,
+        92655724.62,
+        -5204188.303
+      ],
+      "nearnet_vec_km": [
+        322514149.893,
+        92741779.129,
+        -5203744.265
+      ],
+      "horizons_distance_km": 335918672.882,
+      "nearnet_distance_km": 335624035.837,
+      "horizons_light_s": 1120.5041,
+      "nearnet_light_s": 1119.5213,
+      "position_error_km": 342299.209,
+      "relative_position_error_pct": 0.1019,
+      "relative_distance_error_pct": 0.08771,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth@Sun",
+      "epoch_label": "A.D. 2026-May-31 00:00:00.0000",
+      "t_days": 150.0,
+      "horizons_vec_km": [
+        -53817892.933,
+        -141780650.245,
+        9241.502
+      ],
+      "nearnet_vec_km": [
+        -53295374.959,
+        -141734637.221,
+        8909.052
+      ],
+      "horizons_distance_km": 151651305.53,
+      "nearnet_distance_km": 151423592.81,
+      "horizons_light_s": 505.8543,
+      "nearnet_light_s": 505.0947,
+      "position_error_km": 524540.124,
+      "relative_position_error_pct": 0.34589,
+      "relative_distance_error_pct": 0.15016,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Mars@Sun",
+      "epoch_label": "A.D. 2026-May-31 00:00:00.0000",
+      "t_days": 150.0,
+      "horizons_vec_km": [
+        201580643.079,
+        62511686.121,
+        -3632870.431
+      ],
+      "nearnet_vec_km": [
+        201578905.179,
+        62516020.632,
+        -3632940.837
+      ],
+      "horizons_distance_km": 211082126.94,
+      "nearnet_distance_km": 211081752.191,
+      "horizons_light_s": 704.0942,
+      "nearnet_light_s": 704.0929,
+      "position_error_km": 4670.465,
+      "relative_position_error_pct": 0.00221,
+      "relative_distance_error_pct": 0.00018,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth-Mars Baseline",
+      "epoch_label": "A.D. 2026-May-31 00:00:00.0000",
+      "t_days": 150.0,
+      "horizons_vec_km": [
+        255398536.012,
+        204292336.366,
+        -3642111.934
+      ],
+      "nearnet_vec_km": [
+        254874280.138,
+        204250657.853,
+        -3641849.89
+      ],
+      "horizons_distance_km": 327073441.102,
+      "nearnet_distance_km": 326638168.284,
+      "horizons_light_s": 1090.9996,
+      "nearnet_light_s": 1089.5477,
+      "position_error_km": 525910.057,
+      "relative_position_error_pct": 0.16079,
+      "relative_distance_error_pct": 0.13308,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth@Sun",
+      "epoch_label": "A.D. 2026-Jun-30 00:00:00.0000",
+      "t_days": 180.0,
+      "horizons_vec_km": [
+        20854561.691,
+        -150637657.005,
+        9262.219
+      ],
+      "nearnet_vec_km": [
+        21497174.972,
+        -150314102.922,
+        9247.471
+      ],
+      "horizons_distance_km": 152074378.306,
+      "nearnet_distance_km": 151843531.817,
+      "horizons_light_s": 507.2655,
+      "nearnet_light_s": 506.4955,
+      "position_error_km": 719471.385,
+      "relative_position_error_pct": 0.4731,
+      "relative_distance_error_pct": 0.1518,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Mars@Sun",
+      "epoch_label": "A.D. 2026-Jun-30 00:00:00.0000",
+      "t_days": 180.0,
+      "horizons_vec_km": [
+        176337773.317,
+        123983186.532,
+        -1725662.169
+      ],
+      "nearnet_vec_km": [
+        176335173.063,
+        123989049.382,
+        -1725711.914
+      ],
+      "horizons_distance_km": 215568594.073,
+      "nearnet_distance_km": 215569839.513,
+      "horizons_light_s": 719.0594,
+      "nearnet_light_s": 719.0636,
+      "position_error_km": 6413.798,
+      "relative_position_error_pct": 0.00298,
+      "relative_distance_error_pct": 0.00058,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Earth-Mars Baseline",
+      "epoch_label": "A.D. 2026-Jun-30 00:00:00.0000",
+      "t_days": 180.0,
+      "horizons_vec_km": [
+        155483211.626,
+        274620843.537,
+        -1734924.388
+      ],
+      "nearnet_vec_km": [
+        154837998.091,
+        274303152.304,
+        -1734959.385
+      ],
+      "horizons_distance_km": 315586195.46,
+      "nearnet_distance_km": 314992119.109,
+      "horizons_light_s": 1052.6822,
+      "nearnet_light_s": 1050.7006,
+      "position_error_km": 719185.808,
+      "relative_position_error_pct": 0.22789,
+      "relative_distance_error_pct": 0.18825,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Moon@Earth",
+      "epoch_label": "A.D. 2026-Jan-01 00:00:00.0000",
+      "t_days": 0.0,
+      "horizons_vec_km": [
+        144325.727,
+        329395.831,
+        31752.976
+      ],
+      "nearnet_vec_km": [
+        144325.727,
+        329395.831,
+        31752.976
+      ],
+      "horizons_distance_km": 361026.011,
+      "nearnet_distance_km": 361026.011,
+      "horizons_light_s": 1.2043,
+      "nearnet_light_s": 1.2043,
+      "position_error_km": 0.0,
+      "relative_position_error_pct": 0.0,
+      "relative_distance_error_pct": 0.0,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Moon@Earth",
+      "epoch_label": "A.D. 2026-Jan-05 00:00:00.0000",
+      "t_days": 4.0,
+      "horizons_vec_km": [
+        -215169.136,
+        298304.705,
+        18400.644
+      ],
+      "nearnet_vec_km": [
+        -214565.122,
+        296438.427,
+        18438.424
+      ],
+      "horizons_distance_km": 368268.975,
+      "nearnet_distance_km": 366406.752,
+      "horizons_light_s": 1.2284,
+      "nearnet_light_s": 1.2222,
+      "position_error_km": 1961.952,
+      "relative_position_error_pct": 0.53275,
+      "relative_distance_error_pct": 0.50567,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Moon@Earth",
+      "epoch_label": "A.D. 2026-Jan-09 00:00:00.0000",
+      "t_days": 8.0,
+      "horizons_vec_km": [
+        -391199.285,
+        2905.796,
+        -11796.306
+      ],
+      "nearnet_vec_km": [
+        -386640.248,
+        -5344.751,
+        -11825.526
+      ],
+      "horizons_distance_km": 391387.886,
+      "nearnet_distance_km": 386857.972,
+      "horizons_light_s": 1.3055,
+      "nearnet_light_s": 1.2904,
+      "position_error_km": 9426.409,
+      "relative_position_error_pct": 2.40846,
+      "relative_distance_error_pct": 1.1574,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Moon@Earth",
+      "epoch_label": "A.D. 2026-Jan-13 00:00:00.0000",
+      "t_days": 12.0,
+      "horizons_vec_km": [
+        -270073.38,
+        -299933.246,
+        -33592.226
+      ],
+      "nearnet_vec_km": [
+        -257714.485,
+        -310256.659,
+        -33491.961
+      ],
+      "horizons_distance_km": 405003.729,
+      "nearnet_distance_km": 404719.238,
+      "horizons_light_s": 1.3509,
+      "nearnet_light_s": 1.35,
+      "position_error_km": 16103.578,
+      "relative_position_error_pct": 3.97616,
+      "relative_distance_error_pct": 0.07024,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Moon@Earth",
+      "epoch_label": "A.D. 2026-Jan-17 00:00:00.0000",
+      "t_days": 16.0,
+      "horizons_vec_km": [
+        40412.683,
+        -397502.936,
+        -32108.031
+      ],
+      "nearnet_vec_km": [
+        51524.494,
+        -403111.35,
+        -32144.317
+      ],
+      "horizons_distance_km": 400839.987,
+      "nearnet_distance_km": 407660.142,
+      "horizons_light_s": 1.3371,
+      "nearnet_light_s": 1.3598,
+      "position_error_km": 12447.007,
+      "relative_position_error_pct": 3.10523,
+      "relative_distance_error_pct": 1.70147,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Moon@Earth",
+      "epoch_label": "A.D. 2026-Jan-21 00:00:00.0000",
+      "t_days": 20.0,
+      "horizons_vec_km": [
+        321565.119,
+        -217347.907,
+        -7922.79
+      ],
+      "nearnet_vec_km": [
+        324302.433,
+        -223397.197,
+        -9109.627
+      ],
+      "horizons_distance_km": 388210.007,
+      "nearnet_distance_km": 393905.269,
+      "horizons_light_s": 1.2949,
+      "nearnet_light_s": 1.3139,
+      "position_error_km": 6745.026,
+      "relative_position_error_pct": 1.73747,
+      "relative_distance_error_pct": 1.46706,
+      "flag_gt_5pct": false
+    },
+    {
+      "case": "Moon@Earth",
+      "epoch_label": "A.D. 2026-Jan-25 00:00:00.0000",
+      "t_days": 24.0,
+      "horizons_vec_km": [
+        353861.988,
+        123177.813,
+        21993.368
+      ],
+      "nearnet_vec_km": [
+        352931.181,
+        117008.999,
+        20157.657
+      ],
+      "horizons_distance_km": 375332.904,
+      "nearnet_distance_km": 372367.903,
+      "horizons_light_s": 1.252,
+      "nearnet_light_s": 1.2421,
+      "position_error_km": 6503.115,
+      "relative_position_error_pct": 1.73263,
+      "relative_distance_error_pct": 0.78997,
+      "flag_gt_5pct": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use Nearnet, cite this repository."
+title: "Nearnet"
+type: software
+version: 0.1.0
+license: Apache-2.0
+authors:
+  - family-names: Zymet
+    given-names: Jacob
+repository-code: "https://github.com/jacobzymet/nearnet-project"
+abstract: "Experimental research testbed for delay-tolerant web browsing, authorized offline archives, and interplanetary relay simulation."

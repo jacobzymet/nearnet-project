@@ -1,0 +1,239 @@
+{
+  "name": "LEO-MEO Constellation & Ground Pass Mesh",
+  "description": "Four inclined orbital relays (1,630 km altitude, 55-deg orbital phasing so crosslinks clear Earth's limb) connecting Svalbard Polar Station to Madrid DSN over rapid horizon passes and finite-rate queues.",
+  "epoch_iso": "2026-01-01T00:00:00Z",
+  "seed": 1,
+  "duration_s": 14400,
+  "contact_step_s": 20,
+  "trajectory_samples": 180,
+  "bodies": [
+    {
+      "id": "earth",
+      "name": "Earth",
+      "parent": null,
+      "radius_km": 6371.0,
+      "occult_radius_km": 6371.0,
+      "rotation_period_s": 86164.1,
+      "prime_meridian_deg": 0.0,
+      "obliquity_deg": 0.0,
+      "color": "#4da6ff",
+      "orbit": null
+    }
+  ],
+  "stations": [
+    {
+      "id": "gs_madrid",
+      "name": "Madrid DSN Hub",
+      "role": "authority",
+      "kind": "surface",
+      "body": "earth",
+      "lat_deg": 40.43,
+      "lon_deg": -4.25,
+      "alt_km": 0.8,
+      "cache_bytes": 67108864,
+      "color": "#38bdf8"
+    },
+    {
+      "id": "gs_svalbard",
+      "name": "Svalbard Polar Station",
+      "role": "client",
+      "kind": "surface",
+      "body": "earth",
+      "lat_deg": 78.23,
+      "lon_deg": 15.4,
+      "alt_km": 0.5,
+      "cache_bytes": 33554432,
+      "color": "#34d399"
+    },
+    {
+      "id": "leo_alpha",
+      "name": "Orb-Alpha",
+      "role": "relay",
+      "kind": "orbit",
+      "parent": "earth",
+      "orbit": {
+        "semi_major_axis_km": 8000.0,
+        "eccentricity": 0.001,
+        "inclination_deg": 82.0,
+        "raan_deg": 15.0,
+        "arg_periapsis_deg": 0.0,
+        "mean_anomaly_deg": 0.0,
+        "mu_km3_s2": 398600.4418
+      },
+      "cache_bytes": 16777216,
+      "color": "#facc15"
+    },
+    {
+      "id": "leo_beta",
+      "name": "Orb-Beta",
+      "role": "relay",
+      "kind": "orbit",
+      "parent": "earth",
+      "orbit": {
+        "semi_major_axis_km": 8000.0,
+        "eccentricity": 0.001,
+        "inclination_deg": 82.0,
+        "raan_deg": 15.0,
+        "arg_periapsis_deg": 0.0,
+        "mean_anomaly_deg": 55.0,
+        "mu_km3_s2": 398600.4418
+      },
+      "cache_bytes": 16777216,
+      "color": "#fb923c"
+    },
+    {
+      "id": "leo_gamma",
+      "name": "Orb-Gamma",
+      "role": "relay",
+      "kind": "orbit",
+      "parent": "earth",
+      "orbit": {
+        "semi_major_axis_km": 8000.0,
+        "eccentricity": 0.001,
+        "inclination_deg": 82.0,
+        "raan_deg": 15.0,
+        "arg_periapsis_deg": 0.0,
+        "mean_anomaly_deg": 110.0,
+        "mu_km3_s2": 398600.4418
+      },
+      "cache_bytes": 16777216,
+      "color": "#e879f9"
+    },
+    {
+      "id": "leo_delta",
+      "name": "Orb-Delta",
+      "role": "relay",
+      "kind": "orbit",
+      "parent": "earth",
+      "orbit": {
+        "semi_major_axis_km": 8000.0,
+        "eccentricity": 0.001,
+        "inclination_deg": 82.0,
+        "raan_deg": 15.0,
+        "arg_periapsis_deg": 0.0,
+        "mean_anomaly_deg": 165.0,
+        "mu_km3_s2": 398600.4418
+      },
+      "cache_bytes": 16777216,
+      "color": "#38bdf8"
+    }
+  ],
+  "links": [
+    {
+      "id": "sval_alpha",
+      "from": "gs_svalbard",
+      "to": "leo_alpha",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "sval_beta",
+      "from": "gs_svalbard",
+      "to": "leo_beta",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "sval_gamma",
+      "from": "gs_svalbard",
+      "to": "leo_gamma",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "sval_delta",
+      "from": "gs_svalbard",
+      "to": "leo_delta",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "mad_alpha",
+      "from": "gs_madrid",
+      "to": "leo_alpha",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "mad_beta",
+      "from": "gs_madrid",
+      "to": "leo_beta",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "mad_gamma",
+      "from": "gs_madrid",
+      "to": "leo_gamma",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "mad_delta",
+      "from": "gs_madrid",
+      "to": "leo_delta",
+      "bps": 2000000,
+      "bidirectional": true,
+      "min_elevation_deg": 5.0
+    },
+    {
+      "id": "isl_ab",
+      "from": "leo_alpha",
+      "to": "leo_beta",
+      "bps": 10000000,
+      "bidirectional": true,
+      "min_elevation_deg": 0.0
+    },
+    {
+      "id": "isl_bc",
+      "from": "leo_beta",
+      "to": "leo_gamma",
+      "bps": 10000000,
+      "bidirectional": true,
+      "min_elevation_deg": 0.0
+    },
+    {
+      "id": "isl_cd",
+      "from": "leo_gamma",
+      "to": "leo_delta",
+      "bps": 10000000,
+      "bidirectional": true,
+      "min_elevation_deg": 0.0
+    }
+  ],
+  "populations": [
+    {
+      "id": "polar_sar",
+      "name": "Polar Earth-Observation Queries",
+      "source_station": "gs_svalbard",
+      "destination_station": "gs_madrid",
+      "request_count": 32,
+      "req_bytes": 65536,
+      "resp_bytes": 524288,
+      "write_fraction": 0.25,
+      "cacheable_fraction": 0.7,
+      "catalog_size": 8,
+      "ttl_s": 7200,
+      "deadline_s": 7200,
+      "start_offset_s": 120,
+      "window_s": 10800
+    }
+  ],
+  "outages": [
+    {
+      "id": "out_isl_ab",
+      "link_id": "isl_ab",
+      "start_s": 3600,
+      "end_s": 6600,
+      "reason": "optical_terminal_repoint"
+    }
+  ],
+  "edits": []
+}

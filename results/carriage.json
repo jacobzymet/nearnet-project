@@ -1,0 +1,331 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "lab/carriage.py"
+  ],
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "cpu": "Apple M4 Pro",
+    "python": "3.13.5",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "openssl": "OpenSSL 3.0.17 1 Jul 2025 (Library: OpenSSL 3.0.17 1 Jul 2025)",
+    "git_dirty": false
+  },
+  "inputs": {
+    "Cargo.toml": "331433777a6168d9253b42f473e993e733026a72b5252cdd8a4a96354e637ba5",
+    "Cargo.lock": "eee821e2e920ffa871d4003b48179c0fda1de5957d62b4923d293d092bc99bf3",
+    "src/lib.rs": "f89df9c67c8b6745da3f1ba4d4b34084a9a6007bbc54953f442cbf62cd4728c8",
+    "src/cli.rs": "0a95184ee972c47364769c0218661aa7a6d4ccbd9e1e374a615b0f5641b89b63",
+    "src/fs_util.rs": "b81696c03538cebc1a908559004c63439ae0d64cb723cd6671791c62d98bc17f",
+    "src/util.rs": "f45ed48ff6e22595a71385874490db0d753dc524305143173335b55926de2bd3",
+    "src/bin/carriage.rs": "d786d5403fdcead9b98bfc34d6304d084fd25bcd24d9b3dbd9bcb7b27b22f9a7",
+    "src/carriage/control.rs": "7167a5b59dafb52dbe81f6e617c9912d81c8271dc7f07f41fb44548ca57dd2bf",
+    "src/carriage/filter.rs": "764740dea5c9fb1a3a82e830705081c17266e57ea5d8d1728b0bfcdbb14fc39f",
+    "src/carriage/journal.rs": "8eac239cd01c06dc96441e92435ff9734e79b129a00449369f2303f5a4b1df1a",
+    "src/carriage/mod.rs": "cacd1aa6db11f54dc668d3950e956bf85c066af520898a7617be917d4996439c",
+    "src/carriage/node.rs": "0f03e67b22643b8f64bdf71814b7782064c1fc1a1c78faedb8ae263dc67a7097",
+    "src/carriage/tests.rs": "477f71dcbab389dc45609cdb8648b722713502207027dbf2a0dcbcb88fde2d18",
+    "src/fed/mod.rs": "1ae4419bc6a7f127db3064a38bf7d0c081206db811108aaa16a8009daae9890e",
+    "src/fed/node/control.rs": "6d5c65d1967fe9bb780879ae3d832205814c8156874ec9e6c58cd69e46821e96",
+    "src/fed/node/mod.rs": "4c7c3ceecd2dc76f63fdc2b4bd414a33865acd67b29375e531b9c038cf3acfc9",
+    "src/fed/node/session.rs": "73b0f98557a6523cbc8c4f9c5ab34cb99e430a3c1c8538573c6c6743ec00c53b",
+    "src/fed/node/sync.rs": "839eb7a36c3e579d3e7772aa06a8d03eeb486d57c7c867ab44e50c9487afed52",
+    "src/fed/node/tests.rs": "03ae8c71436f19b11a07f98da474e4e011850abbc04fa606217dada3b1ddca0d",
+    "src/fed/proto.rs": "5220115aca8a2e3dd1434b646808719e2595d807c02f59b2f6425c0b8cb33042",
+    "src/fed/proto/tests.rs": "cab67829122cd74fd35985635b3a7b1ce364f9e7d7acd19c768228a32e37fc44",
+    "src/fed/store.rs": "24382f4c52f403cdf205b1e3eefb91e8c1cc0bdaaba43147bbd0be86e600c012",
+    "src/fed/store/tests.rs": "dc01da0e480513786ad3b4406356b7299ac01b1901f1e37b20373154e20fe11a",
+    "src/fed/tests.rs": "56b2eddd2a598c1ca232ad8460699751a35d93902ce1648782fa96858ed8cae7",
+    "src/fed/tls.rs": "260c70367c53ae4bb0a919eabdf35c7fca428a7405a7c18aed90f61077af49f6",
+    "src/vault/actions.rs": "3af080cb94eac25cfad01982ba3f7977ec5412b6e7411aa195b8951f0f3310f5",
+    "src/vault/cli.rs": "e1bd5127eb66c14e553dd4286561af252b0883429895a601266d885298fae339",
+    "src/vault/cli/tests.rs": "56bafe9f9404a8555883e9c83ac936d0aa3d0d33cbdc7de4fa20cd40814308ad",
+    "src/vault/crypto.rs": "5eb90413bec11df056077e278dc5c563f64ed830071cc7641ccaf5d21e6b5e43",
+    "src/vault/error.rs": "e1fb6f3aef47f945adcdeed87f03fb942461767784157f0c7504bfd092d30591",
+    "src/vault/ingest.rs": "7e228fcb406910aae5f3e2c6b54d9ae636dd0dc6a9eeba0cc4dbc911f90b7f78",
+    "src/vault/mod.rs": "8792312e203844bf757dfb242ef064111359d7636a63ff0affdd9dcb4cf07627",
+    "src/vault/model.rs": "afebf8ce0df445cc20ce91b0a33f2840b806dc6983f28e1b507e06961ead3bc2",
+    "src/vault/policy.rs": "96b06a79bc9b5cb4278d17d90e494f24e910275bbdf6992a3540cceb5cba7dcf",
+    "src/vault/query.rs": "bdaf2cdc11c70d973c32508885ad9368a168c68ba0854bd6dc7153436997dde9",
+    "src/vault/storage.rs": "f46365d46f859d0cd9cbd2ff9973e6f2eb91999dddcff68e90a184ddff978388",
+    "src/vault/storage/tests.rs": "cc938be09cecb3e1d2f91fde9944ad778096d2304291670af73f7680e2a4eaaf",
+    "src/vault/store.rs": "6f1afe6d8fa6466c08329ec890c1d728bc97d2cb1d334b2d5830824b9eefe21d",
+    "src/vault/tests.rs": "e94f56d3fb3eb17fd7556bd79e0093bd1e386a64f0ca00e7bac419c94a5e3a78",
+    "src/vault/tests/acl.rs": "649d414c0c4277f39a9448650f0c1d49fd7221c4ab781cc0f0f1214bf89dc653",
+    "src/vault/tests/actions.rs": "1246a54d15b7d038bfce24877f5d635bee0ad847b48656b3d415e34ffb69eb05",
+    "src/vault/tests/cache_control.rs": "4c4dd6f88a8ea61f5ed938a88a5f1c49fa9dfa7b832a1e113e4aa9e64e59471e",
+    "src/vault/tests/ingest.rs": "6f910d76498edd30559e4ab2bd2fdfce5189b51f78b1ec9985e37cdc5180fa6f",
+    "src/vault/tests/integration.rs": "710031566bec5b1163c286b439d652210154b70b99c88355dee6c26e41906594",
+    "src/vault/tests/privacy.rs": "8ab3a5ec41e8e08aa8488ae5fa9b19b214e38bae92c1823afccc63249dff964b",
+    "src/vault/tests/query.rs": "0b7938214653355c3db6565a34053c7ee590a7a46d70be4c6ae8d3f5edaf204d",
+    "src/vault/tests/revalidation.rs": "8e3ab48eced212c3c851bf59ffcdc04de83d50e29ed489943b95fcc0333bd81d",
+    "src/vault/tests/revocation.rs": "485776f999b9363786b173be47378c3e041fffd08472d3af217d3706c980d404",
+    "src/vault/tests/vary.rs": "4f81491be70327ec46980fb8c9a3ada408fb0aa789d0b625ea9d2ac8ba7d99d8",
+    "lab/carriage.py": "1a5970079ec219c01fa089719ad496b3c62b36e288658dd8e0e001fb1e65d82b",
+    "lab/carriage_suite/__init__.py": "709d96e15cebf378a5dec1823f63ecb48cd4da13a8124f0f1016f4c3296acf1f",
+    "lab/carriage_suite/harness.py": "8eee1d75f129a2bd39666a5093ebb5ae2275fc9828f278b1dc465f13099e9869",
+    "lab/carriage_suite/runner.py": "1e117c1908b23d0cc11e39b7bd38043a2b50139234222e37765de353818913fb",
+    "lab/carriage_suite/scenarios.py": "c1691189fee6760b9df3915c8bfaf36a7eaf88d6c076a329393abe77e76b9fa2",
+    "lab/carriage_suite/scenarios_security.py": "7e2a9ede1e8c51aca94f01560ae62bdae93f1037c3b668999deccaca67c47dcf",
+    "lab/_shared/__init__.py": "d622b7df7e056db0362e285f12f27a3fcaeb88ef3b01bb5cc8b745e0093c41c1",
+    "lab/_shared/archive.py": "517b0c6caa8b7669ccadcaa44c48248c59eb46a6630a550c39ecac6d422b37e6",
+    "lab/_shared/browser.py": "1d451fbf840e53226ae5c1a03cad376dac5571b0dcf72203f667ddb953be5a6f",
+    "lab/_shared/checks.py": "a27fd5a057166889a2f5c3947f173c8104b1ddff47403aeddeaa2cf970f1dd2d",
+    "lab/_shared/hashing.py": "f4ae2b37495c834cdb6b2dc465ee276a4dcd257b7a13c871bfb167ba397f56f8",
+    "lab/_shared/inputs.py": "041874f983dd4e7770c86f044d0c59e81eae91b1cade933e1d0e2ddc173b84fd",
+    "lab/_shared/paths.py": "a63b8cdbeb808482af25dbf4a93009a49a5db7929b903e12d3839a7530fc4916",
+    "lab/_shared/polling.py": "81d5303fa4e3df5907dc3db1f25c4e0e2dfb4c691d79cbc90315d88366122a03",
+    "lab/_shared/process.py": "80dbcb7a05f9ea18be1148e48d2f487c86cef5707f55c939b1898271f2e60085",
+    "lab/_shared/tls.py": "f0ed3b02016680f4de026515731a054c445e6fb34e93005527c52ce12996f680",
+    "lab/_shared/wire.py": "999dfb80f02bc8fc4eb33e216b68936b5f58fe07808743601501de56fe3b2abd"
+  },
+  "utc": "2026-12-29T15:37:12Z",
+  "units": "SI s, bytes, counts; RSS bytes",
+  "seed": null,
+  "elapsed_s": 6.770741041051224,
+  "max_child_rss": 42991616,
+  "data": {
+    "topology": {
+      "nodes": [
+        "earth",
+        "relay",
+        "mars"
+      ],
+      "hops": [
+        "earth -> relay (mTLS TLS 1.3)",
+        "relay -> mars (mTLS TLS 1.3)"
+      ],
+      "identities": "disposable synthetic ECDSA P-256 leaf certs + Ed25519 publisher keys"
+    },
+    "scenarios": {
+      "s1_multihop_verified_carriage_and_receiver_auth": {
+        "passed": true,
+        "earth_queued_peers": [
+          "relay"
+        ],
+        "mars_authorized_read": {
+          "status": "hit",
+          "allowed": true,
+          "version": 1,
+          "publisher_id": "pub-earth",
+          "publisher_key_fp": "18db25c256a29213",
+          "body_bytes": 70
+        },
+        "mars_default_deny_audience": {
+          "status": "acl_serve_denied",
+          "allowed": false
+        },
+        "mars_publisher_audience_denied": {
+          "status": "audience_denied",
+          "allowed": false
+        },
+        "mars_serve_acl_denied_on_stored_item": {
+          "status": "acl_serve_denied",
+          "allowed": false
+        }
+      },
+      "s2_operator_acl_reach_store_and_denied_forwarding": {
+        "passed": true,
+        "origin_reach_denied_code": "acl_reach_denied",
+        "origin_store_denied_code": "acl_store_denied",
+        "origin_forward_denied": {
+          "code": "acl_forward_denied",
+          "stored_locally": true,
+          "forwarded": false,
+          "relay_status": "miss",
+          "mars_status": "miss"
+        },
+        "relay_forward_denied": {
+          "relay_local_status": "hit",
+          "mars_status": "miss",
+          "relay_acl_forward_denied_count": 1
+        }
+      },
+      "s3_public_only_and_unprotected_payload_eliminated": {
+        "passed": true,
+        "non_public_blocked": {
+          "cache_control_private": "non_public_item_rejected",
+          "cache_control_no_store": "non_public_item_rejected",
+          "online_only_flag": "non_public_item_rejected",
+          "private_principal": "non_public_item_rejected"
+        },
+        "raw_ctl_publish_code": "unknown_or_forbidden_cmd",
+        "missing_bundle_ctl_code": "unprotected_payload_rejected",
+        "wire_unprotected_payload_denied_before_persistence": {
+          "nack": "policy_rejected",
+          "relay_fed_items_remaining": 0
+        },
+        "tampered_signature_code": "signature_or_publisher_rejected",
+        "unauthorized_publisher_origin_code": "signature_or_publisher_rejected",
+        "untrusted_mtls_peer_rejected": {
+          "probe_stage": "hello_read",
+          "mars_tls_rejected_count": 1
+        }
+      },
+      "s4_signed_revocation_during_partition_queued_and_delivered": {
+        "passed": true,
+        "read_before_revocation": "hit",
+        "relay_queued_items_during_partition_after_purge": 2,
+        "read_after_heal_and_revocation": {
+          "status": "revoked",
+          "allowed": false,
+          "reason": "revoked: superseded_safety_notice"
+        },
+        "retracted_pending_bundle_status_on_mars": "revoked",
+        "replacement_v5_status_on_mars": "hit"
+      },
+      "s5_signed_stale_replay_rejection_after_restart": {
+        "passed": true,
+        "independent_delayed_bundle_survived_restart": true,
+        "post_restart_watermarks": {
+          "max_bundle_version": {
+            "earth.test": 5
+          },
+          "max_revocation_seq": {
+            "earth.test": 2
+          }
+        },
+        "stale_signed_bundle_with_fresh_fed_id_rejected": true,
+        "stale_signed_revocation_with_fresh_fed_id_rejected": true,
+        "replay_nacks": [
+          "policy_rejected",
+          "policy_rejected"
+        ],
+        "duplicate_fed_id_nack_code": "duplicate_replay",
+        "revoked_doc_still_denied_after_replay": "revoked"
+      }
+    },
+    "node_summaries": {
+      "earth": {
+        "carriage_metrics": {
+          "acl_forward_denied": 1,
+          "acl_reach_denied": 1,
+          "acl_store_denied": 1,
+          "bundles_forwarded": 0,
+          "bundles_ingested_remote": 0,
+          "bundles_published_local": 6,
+          "non_public_item_rejected": 4,
+          "queries_denied": 0,
+          "queries_served": 1,
+          "revocations_applied_remote": 0,
+          "revocations_forwarded": 0,
+          "revocations_published_local": 2,
+          "revoked_or_expired_rejected": 0,
+          "signature_or_publisher_rejected": 2,
+          "stale_replay_rejected": 0,
+          "unprotected_payload_rejected": 1
+        },
+        "fed_metrics": {
+          "accepted_in": 0,
+          "acl_denied": 0,
+          "delivered_out": 7,
+          "expired_dropped": 0,
+          "identity_mismatches": 0,
+          "loop_rejected": 0,
+          "malformed_frames": 0,
+          "non_public_blocked": 0,
+          "origin_mismatches": 0,
+          "policy_rejected": 0,
+          "published_local": 8,
+          "queue_full_drops": 0,
+          "reloads": 0,
+          "remote_nacks": 0,
+          "replay_rejected": 0,
+          "tls_rejected": 0,
+          "withdrawals_accepted": 0,
+          "withdrawals_local": 0,
+          "withdrawn_rejected": 0
+        },
+        "vault_items_count": 7,
+        "vault_revocations_count": 2
+      },
+      "relay": {
+        "carriage_metrics": {
+          "acl_forward_denied": 1,
+          "acl_reach_denied": 0,
+          "acl_store_denied": 0,
+          "bundles_forwarded": 4,
+          "bundles_ingested_remote": 5,
+          "bundles_published_local": 0,
+          "non_public_item_rejected": 0,
+          "queries_denied": 2,
+          "queries_served": 1,
+          "revocations_applied_remote": 2,
+          "revocations_forwarded": 2,
+          "revocations_published_local": 0,
+          "revoked_or_expired_rejected": 0,
+          "signature_or_publisher_rejected": 0,
+          "stale_replay_rejected": 0,
+          "unprotected_payload_rejected": 0
+        },
+        "fed_metrics": {
+          "accepted_in": 7,
+          "acl_denied": 0,
+          "delivered_out": 5,
+          "expired_dropped": 0,
+          "identity_mismatches": 0,
+          "loop_rejected": 0,
+          "malformed_frames": 0,
+          "non_public_blocked": 0,
+          "origin_mismatches": 0,
+          "policy_rejected": 1,
+          "published_local": 0,
+          "queue_full_drops": 0,
+          "reloads": 0,
+          "remote_nacks": 0,
+          "replay_rejected": 0,
+          "tls_rejected": 0,
+          "withdrawals_accepted": 0,
+          "withdrawals_local": 0,
+          "withdrawn_rejected": 0
+        },
+        "vault_items_count": 6,
+        "vault_revocations_count": 2
+      },
+      "mars": {
+        "carriage_metrics": {
+          "acl_forward_denied": 3,
+          "acl_reach_denied": 0,
+          "acl_store_denied": 0,
+          "bundles_forwarded": 0,
+          "bundles_ingested_remote": 3,
+          "bundles_published_local": 0,
+          "non_public_item_rejected": 0,
+          "queries_denied": 10,
+          "queries_served": 7,
+          "revocations_applied_remote": 2,
+          "revocations_forwarded": 0,
+          "revocations_published_local": 0,
+          "revoked_or_expired_rejected": 0,
+          "signature_or_publisher_rejected": 0,
+          "stale_replay_rejected": 0,
+          "unprotected_payload_rejected": 0
+        },
+        "fed_metrics": {
+          "accepted_in": 5,
+          "acl_denied": 0,
+          "delivered_out": 0,
+          "expired_dropped": 0,
+          "identity_mismatches": 0,
+          "loop_rejected": 0,
+          "malformed_frames": 0,
+          "non_public_blocked": 0,
+          "origin_mismatches": 0,
+          "policy_rejected": 3,
+          "published_local": 0,
+          "queue_full_drops": 0,
+          "reloads": 0,
+          "remote_nacks": 0,
+          "replay_rejected": 1,
+          "tls_rejected": 1,
+          "withdrawals_accepted": 0,
+          "withdrawals_local": 0,
+          "withdrawn_rejected": 0
+        },
+        "vault_items_count": 4,
+        "vault_revocations_count": 2
+      }
+    },
+    "all_passed": true
+  }
+}

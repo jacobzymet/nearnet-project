@@ -1,0 +1,72 @@
+{
+  "dataset": "nearnet-synthetic-corpus-v1",
+  "disclaimer": "Simulated everyday websites for the local Nearnet offline-web demo. No real news, telemetry, or personal data.",
+  "earth_docs": [
+    {
+      "path": "/docs/index",
+      "title": "Mars Encyclopedia: Earth-Mars Web",
+      "cache_control": "public, max-age=300",
+      "etag": "\"ref-index-v1\"",
+      "links": [
+        "/docs/caching-semantics",
+        "/docs/authority-model",
+        "/docs/orbital-relay",
+        "/media/orbital-map.svg",
+        "/media/telemetry-chart.png"
+      ],
+      "summary": "Overview article showing how familiar websites behave when the link between Earth and Mars slows down or goes offline.",
+      "body_html": "<h1>Mars Encyclopedia: Earth-Mars Web</h1><p class=\"lead\">When a website lives on Earth and a reader sits on Mars, every click can wait 3 to 22 minutes each way, or fail completely during a relay outage.</p><p>Nearnet compares three ways to load everyday pages like this one: <strong>Live</strong> asks Earth directly every time, <strong>Cache</strong> reuses pages your browser already saved (and optionally preloads safe links), and <strong>Archive</strong> reads signed snapshots stored locally on Mars at zero relay traffic.</p><div class=\"card-grid\"><a class=\"doc-link\" data-prefetch=\"safe\" href=\"/docs/caching-semantics\">1. How Saved Pages Work</a><a class=\"doc-link\" data-prefetch=\"safe\" href=\"/docs/authority-model\">2. Orders &amp; Permissions</a><a class=\"doc-link\" data-prefetch=\"safe\" href=\"/docs/orbital-relay\">3. News: Solar Storm Advisory</a></div><figure class=\"media-box\"><img id=\"orbital-svg\" src=\"/media/orbital-map.svg\" alt=\"Three-gateway topology diagram between Earth Gate, Orbital Relay, and Mars Boundary\" /><figcaption>Fig. 1. Simulated path from your Firefox browser on Mars through the Relay to Earth.</figcaption></figure><figure class=\"media-box\"><img id=\"telemetry-png\" src=\"/media/telemetry-chart.png\" alt=\"Earth to Mars one-way light-time curve across a 780-day synodic cycle\" /><figcaption>Fig. 2. Illustrative Earth-Mars one-way signal delay over a 780-day orbital cycle.</figcaption></figure><p class=\"meta-links\">Live-only pages (never saved in Archive): <a href=\"/nonce\">Live Earth Ticker</a> &middot; <a href=\"/private-feed\">Personal Inbox</a> &middot; <a href=\"/etag-doc\">Update Check Sample</a></p>"
+    },
+    {
+      "path": "/docs/caching-semantics",
+      "title": "How Saved Pages Work",
+      "cache_control": "public, max-age=300",
+      "etag": "\"ref-cache-v1\"",
+      "links": [
+        "/docs/index",
+        "/docs/authority-model"
+      ],
+      "summary": "Plain-English guide to saved pages, expiry times, revalidation checks, and why private or live pages stay off shared archives.",
+      "body_html": "<h1>How Saved Pages Work</h1><p class=\"lead\">Just like a modern browser saves images and articles so pages open faster, Mars keeps approved public copies nearby while still refusing to serve expired or private data.</p><ul><li><strong>Expiry time:</strong> A saved page only works offline while its freshness timer has not run out (including extra safety margin for clock drift).</li><li><strong>Checking for updates (revalidation):</strong> When the link returns, the browser checks whether an unchanged page is still current instead of downloading the whole file again (HTTP <code>304</code> with <code>ETag</code>).</li><li><strong>Personalized versions:</strong> Pages that vary by user settings (such as theme headers via <code>Vary</code>) are kept separate and left out of shared archive search.</li><li><strong>Private and live pages:</strong> Your inbox (<code>private</code>), live tickers (<code>no-store</code>), and view-only streams are never stored in the shared Mars archive or prefetched in the background.</li></ul><p class=\"meta-links\"><a class=\"doc-link\" data-prefetch=\"safe\" href=\"/docs/authority-model\">Next: Orders &amp; Permissions &rarr;</a> &middot; <a class=\"doc-link\" data-prefetch=\"safe\" href=\"/docs/index\">Mars Encyclopedia</a></p>"
+    },
+    {
+      "path": "/docs/authority-model",
+      "title": "How Orders & Permissions Work",
+      "cache_control": "public, max-age=300",
+      "etag": "\"ref-auth-v1\"",
+      "links": [
+        "/docs/index",
+        "/docs/orbital-relay"
+      ],
+      "summary": "How online orders avoid duplicates when a reply is lost (idempotency) and how sites choose between view-only, saveable, and blocked access.",
+      "body_html": "<h1>How Orders &amp; Permissions Work</h1><p class=\"lead\">Being able to reach a website is not the same as having permission to save a copy of it, and clicking Submit when the reply drops should never place your order twice.</p><ul><li><strong>Site permissions:</strong> A publisher can allow Mars to <em>visit</em> a site live (<code>reach</code>) without letting Mars <em>save</em> a copy (<code>store</code>), as on the View-Only Stream (<code>global.test</code>). Mars can also be blocked from contacting a site at all (HTTP <code>403</code>, as on Earth Internal Portal).</li><li><strong>Signed news &amp; retractions:</strong> Pages delivered to the live Mars Archive carry a publisher signature. If Earth withdraws a story, Mars removes its copy as soon as the signed retraction arrives.</li><li><strong>Safe order submissions (idempotency):</strong> Every action in the <strong>Actions</strong> drawer carries a unique order ID and expected revision. If the confirmation is lost after Earth saves it, Mars marks the order <strong>Uncertain</strong> and checks its status later instead of sending a duplicate.</li></ul><p class=\"meta-links\"><a class=\"doc-link\" data-prefetch=\"safe\" href=\"/docs/orbital-relay\">Next: News: Solar Storm Advisory &rarr;</a> &middot; <a class=\"doc-link\" data-prefetch=\"safe\" href=\"/docs/index\">Mars Encyclopedia</a></p>"
+    },
+    {
+      "path": "/docs/orbital-relay",
+      "title": "News: Solar Storm Advisory",
+      "cache_control": "public, max-age=300",
+      "etag": "\"ref-relay-v1\"",
+      "links": [
+        "/docs/index",
+        "/docs/caching-semantics"
+      ],
+      "summary": "Simulated Earth-desk news bulletin about a solar conjunction radio window. Delivered live to Mars and removable via signed retraction.",
+      "body_html": "<h1>News: Solar Storm Advisory</h1><p class=\"lead\">Space weather forecasters issued a brief advisory ahead of the upcoming solar conjunction, when one-way signal delays between Earth and Mars peak near 22 minutes (1,340 seconds).</p><p>During planned radio pauses, readers on Mars can keep opening news stories that were signed and delivered before the link closed. If the Earth desk later issues a correction or retraction while the link is down, that withdrawal waits at the Relay and removes the outdated copy the moment Mars reconnects.</p><p><em>Note: This is a fictional news article created solely for the Nearnet local demo to show live push delivery and offline retraction.</em></p><p class=\"meta-links\"><a class=\"doc-link\" data-prefetch=\"safe\" href=\"/docs/index\">Mars Encyclopedia</a> &middot; <a class=\"doc-link\" data-prefetch=\"safe\" href=\"/docs/caching-semantics\">How Saved Pages Work</a></p>"
+    }
+  ],
+  "mars_local": {
+    "service_name": "Mars Local Board (mars.test)",
+    "region": "mars-local",
+    "authority_scope": "independent_local_read_write",
+    "clock_status": "local_reference_nominal",
+    "status": "NOMINAL_LOCAL_AUTHORITY"
+  },
+  "global_nomirror": {
+    "title": "View-Only Stream (global.test)",
+    "notice": "Simulated licensed/view-only website. You can open it when Earth is online (reach=true, forward=true), but the publisher forbids saving a copy for offline reading (store=false, serve=false)."
+  },
+  "earth_only": {
+    "title": "Earth Internal Portal (earth-only.test)",
+    "notice": "Simulated restricted intranet site. Mars has no permission to connect here (reach=false), so the gateway blocks requests with HTTP 403."
+  }
+}

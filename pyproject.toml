@@ -1,0 +1,54 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+src = ["lab", "dashboard", "scripts"]
+extend-exclude = [
+    "lab/fixtures",
+    "lab/__pycache__",
+    "dashboard/__pycache__",
+    "dashboard/node_modules",
+    "dashboard/dist",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false
+known-first-party = [
+    "_shared",
+    "analysis",
+    "carriage_suite",
+    "check_study",
+    "demo_suite",
+    "evidence",
+    "fed_suite",
+    "vectors_suite",
+    "carriage",
+    "federation",
+    "pilot",
+    "record",
+]
+
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+mypy_path = ["lab", "scripts"]
+files = [
+    "lab",
+    "scripts",
+    "dashboard/server.py",
+    "dashboard/test_server.py",
+    "dashboard/smoke_test.py",
+]
+disallow_untyped_defs = true
+no_implicit_optional = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["playwright.*", "matplotlib.*", "numpy.*"]
+ignore_missing_imports = true

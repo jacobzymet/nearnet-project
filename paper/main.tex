@@ -1,0 +1,111 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in,columnsep=0.26in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\DisableLigatures[f,-]{encoding=*, family=tt*}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\definecolor{linkblue}{RGB}{0,84,166}
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage[nohyphen,strings]{underscore}
+\usepackage{amsthm,natbib,flushend}
+\usepackage[hidelinks]{hyperref}
+\def\UrlBreaks{\do\/\do-\do.\do_\do~\do:\do\?\do\&\do\=}
+\def\UrlBigBreaks{}
+
+% Keep article's heading sizes and spacing, with ragged lines in narrow columns.
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus .2ex}%
+  {\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\makeatother
+
+\emergencystretch=1.2em
+\raggedbottom
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\title{\raisebox{-0.21em}[0pt][0pt]{\includegraphics[height=1.12em]{nearnet-logo}}\hspace{0.25em}\textbf{Nearnet: Web Access Across Interplanetary Distances}}
+
+\author{
+  Jacob Zymet\\
+  \href{https://nulliance.com}{\includegraphics[height=\fontcharht\font`N]{nulliance-logo}\,\textcolor{linkblue}{\textit{Nulliance}}}\\
+  \code{hi@jacobzymet.com}
+}
+
+\date{Technical Report, December 2026}
+
+% Nearnet equations, experiment tables and generated data
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{.85}
+\renewcommand{\dblfloatpagefraction}{.55}
+\renewcommand{\textfraction}{.1}
+
+% Theorem environments
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{counterexample}{Counterexample}[section]
+\newtheorem{remark}{Remark}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+
+\newcommand{\pp}{\,\text{pp}}
+\newcommand{\us}{\,\mu\text{s}}
+
+\input{generated/evidence.tex}
+\hypersetup{
+  pdftitle={Nearnet: Web Access Across Interplanetary Distances},
+  pdfauthor={Jacob Zymet},
+  pdfsubject={Nearnet technical report},
+  pdfkeywords={interplanetary networking, caching, delay-tolerant networking, evidence:\nnEvidenceStamp}
+}
+
+\begin{document}
+\maketitle
+
+% ============================================================================
+
+\begin{abstract}
+A request sent from Mars can take minutes to reach Earth. Which tasks can still finish in one second? I compare direct forwarding, browser caching with optional prefetching, and publisher-authorized replicas. Local services can also answer requests independently. I count a response only if it meets access and freshness rules. A remote write requires confirmation from the authority that commits it.
+
+In an unscaled 182-second one-way delay probe, \nnphysicalEnd{} after \nnphysicalWait{} seconds. In a separate scaled loopback pilot (40\,ms one-way delay) with an injected outage, the browser could reopen a cached document at zero wire bytes but could not obtain a fresh value from Earth. I derive a lower bound on response time, solve a restricted storage allocation problem, and compare policies on paired synthetic workloads across 13 scenarios and ten paired seeds.
+
+In the nominal simulation, forwarding completed 5.22\% of starts within one second, ordinary caching 15.02\%, and adaptive indexed replication 46.47\%. A fixed ranking with the same index and update mechanism reached 51.78\%. When interests shifted, adaptation gained 11.82 percentage points over fixed ranking. With 600-second freshness and a 3,000-joule budget, adaptive replication completed 99.61\% within one hour and direct forwarding completed 99.44\%. Disabling deduplication reduced adaptive completion to 22.44\%.
+
+These fractions describe task completion on the stated workload. They cannot estimate the share of an individual's browsing that would feel local without representative demand and a user study.
+\end{abstract}
+
+\input{sections/01_intro_related}
+\input{sections/02_math_model}
+\input{sections/03_modes_authority}
+\input{sections/04_architecture}
+\input{sections/05_evaluation}
+\input{sections/06_limits_conclusion}
+
+\section*{Acknowledgments}
+I used GPT 6.3 Astra and Gemini 4 Neon to help implement Nearnet.
+
+\small
+\setlength{\bibsep}{4pt}
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

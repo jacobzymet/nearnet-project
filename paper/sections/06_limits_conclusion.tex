@@ -1,0 +1,38 @@
+\section{Limitations, Uncertainty, and Reproducibility}
+\label{sec:limits}
+
+\subsection{Methodological and Engineering Limitations}
+
+\begin{enumerate}
+  \item \textbf{Demand.} Twelve scenarios generate requests from synthetic patterns, including heavy-tailed demand ($u^4$), related sequences of pages, uniform demand in the tail and a sudden shift in interests. The thirteenth (\code{external}) uses English Wikipedia page views for ranks 4--67 on 1 January 2025 (response SHA-256 prefix \code{71855503}). Only the selection probabilities come from those counts. Object sizes, order and task types are synthetic. These runs cannot tell us how people browse or how operators work.
+  \item \textbf{Interoperability.} The peers exchange JSON over mutually authenticated TLS. The simulators model scheduled transfers and Contact Graph Routing. I have not tested interoperability with NASA ION, BPv7 (RFC 9171) or BPSec (RFC 9172).
+  \item \textbf{Physical links.} The browser and federation tests use TCP on one host. Software controls delay and transfer rates. The tests omit radio coding, CCSDS framing, Licklider Transmission Protocol retransmissions, antenna movement and resets caused by radiation. In the 182\,s delay probe, termination depends on the host OS, network stack, and test deadline: in \code{physical.json}, \nnphysicalEnd{} after \nnphysicalWait{}\,s, whereas in \code{censored.json} Playwright stopped waiting at \nncensoredWait{}\,s. Neither timing establishes a universal browser timeout.
+  \item \textbf{Orbital positions.} In \code{results/geometry.json}, the two-body model kept the Earth--Mars position error within \nngeoEarthMarsPosErr\% over \nngeoEarthMarsDays{} days. The relative lunar orbit uses the combined gravitational parameter of Earth and the Moon. The model omits perturbations from other bodies. This comparison does not isolate how much each omission contributes to the error. Planning contacts over longer periods would require updated orbital elements or positions from a model that includes other bodies.
+  \item \textbf{Clocks.} The vault and browser tests supply timestamps and uncertainty bounds ($\delta_{\text{clk}}$) to check when the vault refuses a request. They do not measure spacecraft clock stability, relativistic offsets or the accuracy of authenticated time distribution.
+  \item \textbf{Choosing what to store.} In the nominal scenario, the fixed ranking (\code{no\_adapt}) outperformed the adaptive policy (\code{near}). The fixed order follows the base popularity distribution, but sequential requests can change the observed ranking. The adaptive policy halves integer counts at each refresh. The comparison does not isolate the effects of rounding, eviction and sampling noise. I did not test a learned policy. A comparison would have to include the cost of training, computation and synchronizing state, as specified in \code{docs/design-and-evaluation.md}.
+  \item \textbf{Scale.} The aggregate model multiplies each independent eight-user region by $1.25 \times 10^8$. Regions never compete for a link in this model. Section~\ref{sec:eval-checks} reports how much using two seeds instead of ten changes the regional estimates.
+
+  The shared-link model (Section~\ref{sec:eval-trunk}) represented up to two billion users in \nntrunkRssMB\,MB of resident memory. At scales where I could also simulate individual tasks, the mean absolute difference was \nntrunkOverlapMae{} percentage points. Grouping requests into five-second intervals smooths bursts. The 2-billion-user runs also keep the shared catalog fixed at 64 objects (15\,MiB total, 4\,MiB mirror per region, \nntrunkBalancedBgMB\,MB mirror background against \nntrunkBalancedTotalTB\,TB total traffic in \emph{Balanced}) with no mid-window catalog churn. The model assumes high-capacity optical links and queues whole messages in arrival order. It omits TCP and QUIC congestion control.
+  \item \textbf{Storage and recovery.} Only \code{/docs/orbital-relay} travels through all three archive nodes in the browser demo. Other sample pages start in a separate vault on Mars. The regional simulation charges for the initial copy and assumes each update costs one quarter of the original size. It models an unchanged version with a 256-byte validation response and 1\,KiB per indexed object. I did not measure compression or indexing speed. The live vault scans authorized records. The action journal survived process restarts, but I did not test sudden power loss or filesystem rollback.
+\end{enumerate}
+
+\subsection{Reproducibility and Verification Procedures}
+
+Use a disposable clone and the prerequisites in \code{README.md}. The recorded runs come from a single host (see each manifest in \code{results/} and \code{docs/verification.md} for host details). Test certificates and browser profiles live in temporary directories. The setup leaves the system trust store and proxy configuration unchanged.
+
+\begin{enumerate}
+  \item Run \code{make setup} on macOS or \code{make setup-linux} on Ubuntu 24.04. Run \code{make check} to verify the recorded artifacts, Rust tests, wire vectors, federation, replay, browser and dashboard.
+  \item Run \code{bash scripts/verify.sh --full} to repeat the live probes, unscaled delay trial, simulation batch, analysis and paper build. This replaces timed samples. The optional \code{make geometry} refreshes the reference vectors online.
+  \item Compare the three JSONL hashes with \code{results/profiles.json} and the shared-link stream hash with \code{results/trunk.json}. Run \code{cargo test --locked checkpoint} to check that a resumed run produces the same output.
+\end{enumerate}
+
+See \code{docs/verification.md} for the checks and resource measurements and \code{docs/provenance.md} for earlier runs.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+With steady demand, a fixed ranking of popular objects let 51.78\% of tasks finish within one second. When interests shifted, the adaptive policy overtook the fixed ranking by 11.82 percentage points. In the short-lifetime experiment, a refresh round trip took longer than the lifetime of a copy. Retaining bytes for validation let replicas avoid downloading unchanged objects again. Without deduplication, the replica exhausted the energy budget and completed only 22.44\% of tasks within an hour.
+
+What a local copy can do depends on the task. During an outage, Firefox could reopen a cached document. It could neither retrieve a fresh nonce nor determine whether a write had committed after its acknowledgment was lost. A publisher can authorize a replica to serve a document until a lease expires. If the publisher requires immediate withdrawal, a disconnected replica cannot make that decision safely.
+
+Estimating how much of a person's daily browsing could finish locally would require measurements of real requests and the delays people are willing to accept.

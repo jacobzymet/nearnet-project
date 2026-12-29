@@ -1,0 +1,205 @@
+{
+  "description": "Shared finite-rate FIFO trunk contention acceptance suite up to 2,000,000,000 represented users, with matched independent capacity and overlapping detailed-reference validation.",
+  "horizon_s": 7200,
+  "training_s": 3600,
+  "slot_s": 10,
+  "subslots": 2,
+  "patience_s": 3600,
+  "async_deadline_s": 86400,
+  "light_s": 360,
+  "cache_bytes": 4194304,
+  "ttl_s": 14400,
+  "version_s": 10800,
+  "local_ms": 25,
+  "packet": 1200,
+  "loss_ppm": 50,
+  "joules_byte": 0.00001,
+  "seeds": [101, 102, 103, 104, 105],
+  "policies": ["direct", "near"],
+  "modes": ["shared_fifo", "matched_independent"],
+  "cases": {
+    "overlap_64": {
+      "overlap_detailed": true,
+      "tasks_per_user": 4,
+      "up_bps": 8000,
+      "down_bps": 32000,
+      "queue_bytes": 4194304,
+      "energy_j": 350.0,
+      "regions": [
+        {"name": "Mars", "users": 32},
+        {"name": "Station", "users": 32}
+      ]
+    },
+    "overlap_256": {
+      "overlap_detailed": true,
+      "tasks_per_user": 4,
+      "up_bps": 32000,
+      "down_bps": 128000,
+      "queue_bytes": 8388608,
+      "energy_j": 1300.0,
+      "regions": [
+        {"name": "Mars", "users": 128},
+        {"name": "Station", "users": 128}
+      ]
+    },
+    "overlap_1024": {
+      "overlap_detailed": true,
+      "tasks_per_user": 4,
+      "up_bps": 64000,
+      "down_bps": 512000,
+      "queue_bytes": 33554432,
+      "energy_j": 5200.0,
+      "regions": [
+        {"name": "Mars", "users": 512},
+        {"name": "Station", "users": 512}
+      ]
+    },
+    "overlap_asymmetric_512": {
+      "overlap_detailed": true,
+      "tasks_per_user": 4,
+      "up_bps": 64000,
+      "down_bps": 256000,
+      "queue_bytes": 16777216,
+      "energy_j": 2600.0,
+      "regions": [
+        {
+          "name": "Mars",
+          "users": 256,
+          "demand_mult": 1.5,
+          "capacity_share": 0.5,
+          "burst": {"start_s": 1200, "end_s": 4800, "mult": 3.0}
+        },
+        {
+          "name": "Station",
+          "users": 256,
+          "demand_mult": 0.7,
+          "capacity_share": 0.5
+        }
+      ]
+    },
+    "overlap_outage_512": {
+      "overlap_detailed": true,
+      "tasks_per_user": 4,
+      "up_bps": 64000,
+      "down_bps": 256000,
+      "queue_bytes": 16777216,
+      "energy_j": 2000.0,
+      "blackout": [2400, 4200],
+      "regions": [
+        {"name": "Mars", "users": 256},
+        {"name": "Station", "users": 256}
+      ]
+    },
+    "scale_2b_balanced": {
+      "overlap_detailed": false,
+      "tasks_per_user": 1,
+      "up_bps": 40000000000,
+      "down_bps": 240000000000,
+      "queue_bytes": 15000000000000,
+      "joules_byte": 1e-8,
+      "energy_j": 2500000.0,
+      "regions": [
+        {"name": "Mars", "users": 1000000000},
+        {"name": "Station", "users": 1000000000}
+      ]
+    },
+    "scale_2b_asymmetric_burst": {
+      "overlap_detailed": false,
+      "tasks_per_user": 1,
+      "up_bps": 40000000000,
+      "down_bps": 240000000000,
+      "queue_bytes": 15000000000000,
+      "joules_byte": 1e-8,
+      "energy_j": 2600000.0,
+      "regions": [
+        {
+          "name": "Mars",
+          "users": 1000000000,
+          "demand_mult": 1.5,
+          "capacity_share": 0.5,
+          "burst": {"start_s": 1200, "end_s": 4800, "mult": 3.0}
+        },
+        {
+          "name": "Station",
+          "users": 1000000000,
+          "demand_mult": 0.7,
+          "capacity_share": 0.5
+        }
+      ]
+    },
+    "scale_2b_staggered": {
+      "overlap_detailed": false,
+      "tasks_per_user": 1,
+      "up_bps": 60000000000,
+      "down_bps": 360000000000,
+      "queue_bytes": 12000000000000,
+      "joules_byte": 1e-8,
+      "energy_j": 4500000.0,
+      "regions": [
+        {
+          "name": "Mars",
+          "users": 1000000000,
+          "burst": {"start_s": 0, "end_s": 3600, "mult": 5.0}
+        },
+        {
+          "name": "Station",
+          "users": 1000000000,
+          "burst": {"start_s": 3600, "end_s": 7200, "mult": 5.0}
+        }
+      ]
+    },
+    "scale_2b_mixed_policy": {
+      "overlap_detailed": false,
+      "policies": ["mixed"],
+      "tasks_per_user": 1,
+      "up_bps": 30000000000,
+      "down_bps": 180000000000,
+      "queue_bytes": 12000000000000,
+      "joules_byte": 1e-8,
+      "energy_j": 1900000.0,
+      "regions": [
+        {
+          "name": "Mars",
+          "users": 1000000000,
+          "policy": "direct",
+          "capacity_share": 0.5,
+          "burst": {"start_s": 1200, "end_s": 4800, "mult": 2.5}
+        },
+        {
+          "name": "Station",
+          "users": 1000000000,
+          "policy": "near",
+          "capacity_share": 0.5
+        }
+      ]
+    },
+    "scale_2b_outage_tight": {
+      "overlap_detailed": false,
+      "tasks_per_user": 1,
+      "up_bps": 40000000000,
+      "down_bps": 240000000000,
+      "queue_bytes": 15000000000000,
+      "joules_byte": 1e-8,
+      "energy_j": 1800000.0,
+      "blackout": [2400, 4200],
+      "regions": [
+        {"name": "Mars", "users": 1000000000},
+        {"name": "Station", "users": 1000000000}
+      ]
+    },
+    "scale_2b_tri_region": {
+      "overlap_detailed": false,
+      "tasks_per_user": 1,
+      "up_bps": 40000000000,
+      "down_bps": 240000000000,
+      "queue_bytes": 15000000000000,
+      "joules_byte": 1e-8,
+      "energy_j": 2500000.0,
+      "regions": [
+        {"name": "Mars", "users": 1000000000, "light_s": 360},
+        {"name": "Station", "users": 600000000, "light_s": 180},
+        {"name": "Luna", "users": 400000000, "light_s": 2}
+      ]
+    }
+  }
+}
