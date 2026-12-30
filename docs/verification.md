@@ -38,7 +38,7 @@ The [regional profiles](../results/profiles.json) identify the host and toolchai
 | Study (flow, 10 seeds) | 4.14 s | 0.92 s | 3.18 MB | [`profiles.json`](../results/profiles.json) |
 | Study (packet, 2 seeds) | 0.24 s | 0.21 s | 2.93 MB | [`profiles.json`](../results/profiles.json) |
 | Study (aggregate, 2 seeds) | 0.21 s | 0.18 s | 3.03 MB | [`profiles.json`](../results/profiles.json) |
-| Trunk (310 runs) | 5.08 s | 4.93 s | 10.47 MB | [`trunk.json`](../results/trunk.json) |
+| Trunk (310 runs) | 8.18 s | 5.46 s | 11.09 MB | [`trunk.json`](../results/trunk.json) |
 | Archive delivery | 6.77 s | - | 42.99 MB | [`carriage.json`](../results/carriage.json) |
 | Relay failover | 5.15 s | - | - | [`failover.json`](../results/failover.json) |
 | Federation | 18.05 s | - | - | [`federation.json`](../results/federation.json) |
