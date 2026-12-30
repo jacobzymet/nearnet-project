@@ -1,12 +1,12 @@
 # Nearnet
 
-Nearnet explores how people on Mars, other planets, moons, and space stations could browse the web when a single request to Earth takes minutes or hours to arrive.
+What can a reader on Mars do while waiting for a reply from Earth? In Nearnet's main simulation, a signal takes six minutes each way. Even an instant reply takes twelve minutes to arrive.
 
-In one simulation, a signal takes six minutes each way: clicking a link hosted on Earth means waiting at least twelve minutes for the first byte. Nearnet compares three ways to keep pages nearby (reusing cached pages, prefetching links before a click, and delivering publisher-signed archives during contact windows) and lets you test them locally in Firefox or inspect orbital routes in a web dashboard.
+Nearnet is a research testbed for browsing over long delays. Try a cached page in Firefox, let the browser fetch a link before you click, or send a signed copy from Earth during a scheduled contact. The dashboard lets you compare routes as planets and relays move.
 
 ## Start here
 
-**[Follow one request from the screen to the code](docs/follow-a-request.md)**. Try browsing offline, watch a signed withdrawal wait at Relay, or see why the same simulated read takes 1 millisecond under one policy and more than ten hours under another.
+**[Follow one request from the screen to the code](docs/follow-a-request.md)** to see why the same simulated read takes one millisecond with a local copy and more than ten hours on a fixed route.
 
 - [Understand the parts of the project](#project-overview) and [how they fit together](#how-the-parts-fit-together)
 - [Try the browser demo or web dashboard](#try-it-locally)
@@ -14,11 +14,9 @@ In one simulation, a signal takes six minutes each way: clicking a link hosted o
 - [Set up the project and run commands](#setup-and-command-reference) or [browse the docs](docs/README.md)
 - [View the roadmap](ROADMAP.md) for future development
 
-Run `make dashboard` and open the [interactive architecture explorer](http://127.0.0.1:8765/architecture). Follow a page from Earth to Mars, pause a signed withdrawal at Relay, or compare the same simulated read under four routing policies. [See the illustrated guide](docs/architecture-explorer.md).
+After [setup](#try-it-locally), run `make dashboard` and open the [architecture explorer](http://127.0.0.1:8765/architecture). Step through a withdrawal while Mars is offline to see when the local copy becomes unavailable. [Illustrated guide](docs/architecture-explorer.md)
 
 ## Project overview
-
-Nearnet has five main parts:
 
 | Part | Path | What it is | Main entrypoint / output |
 |---|---|---|---|

@@ -4,22 +4,9 @@
 
 ## Reproducibility and CLI
 
-- **Full analysis (default, requires raw traces from `lab/batch.py`):**
-  ```bash
-  make analyze
-  ```
-  The Makefile checks trace coverage, weights and task counts before running the analysis. The analysis streams `tmp/flow.jsonl` (3,120 records), `tmp/packet.jsonl` (624 records), and `tmp/aggregate.jsonl` (624 records) line by line after verifying each file's SHA-256 against `results/profiles.json`, merges `scenarios/study.json`, `data/ranks.json`, `results/pilot.json`, and `results/physical.json`, writes `results/summary.json` and six analysis CSVs, renders five deterministic full-width (179.3 mm) PDF figures, and writes `paper/generated/evaluation.tex` and `paper/generated/evidence.tex` (13 generated artifacts in total).
+Run `make analyze-check` after setup to verify the saved results. You can do this without generating any new traces. The check compares 35 input hashes and the three trace hashes with the recorded manifests. It also checks for invalid local hits across 4,368 simulations and for mismatches in 260 small placement problems. It rebuilds the six CSVs, five PDF figures and two LaTeX files in a temporary directory and compares them byte for byte with the committed copies.
 
-- **Stale results and figure check (clean checkout, no `tmp/` required):**
-  ```bash
-  make analyze-check
-  ```
-  Verifies:
-  1. All 35 tracked input SHA-256 digests (`scenarios/study.json`, `data/ranks.json`, the recorded `results/*.json` manifests, `lab/analyze.py`, `lab/analysis/*.py`, `lab/evidence.py`, and `lab/_shared/*.py`) match `results/summary.json`.
-  2. Raw trace digests in `results/summary.json` match `results/profiles.json` (`flow`, `packet`, `aggregate`), and tracked simulator/scenario inputs recorded in `results/profiles.json` match disk. If `tmp/*.jsonl` is present locally, its SHA-256 is verified as well.
-  3. Zero local arrival-before-use or freshness violations across all 4,368 simulation runs and zero mismatches in the 260 exhaustive oracle checks.
-  4. The 9 active recorded manifests pass `check_recorded_inputs` (`censored.json` and `geometry.json` are historical reference runs).
-  5. Re-rendering all CSVs, PDF figures (fixed `SOURCE_DATE_EPOCH`, `CreationDate: None`, `pdf.fonttype = 42`), `paper/generated/evaluation.tex`, and `paper/generated/evidence.tex` into a temporary directory matches every committed artifact byte-for-byte. `render_evidence()` reads the recorded `results/*.json` manifests directly rather than using only `results/summary.json`.
+To repeat the simulations, run `make batch` followed by `make analyze` in a disposable clone. This replaces the recorded profiles and derived results. The batch writes 3,120 flow records, 624 packet records and 624 aggregate records under `tmp/`. Before calculating the metrics, the analysis checks trace hashes, coverage, population weights and task counts. See the [verification guide](verification.md) for the complete experiment and report build.
 
 ## Metric Definitions and Accounting
 
@@ -32,10 +19,16 @@ For dependent replies, `updates_attempted` counts send attempts and `updates_rec
 - **Latency quantiles:** Median and p95 latencies are computed using the empirical inverse CDF $F^{-1}(q)=\inf\{x:F(x)\ge q\}$ over all scheduled starts including failures at $+\infty$ (rendered as $\infty$ when failure rate exceeds $1-q$). Conditional quantiles over completed tasks are stored separately in `results/summary.json` and `results/case_policy_metrics.csv`.
 - **Task classes:** `read` ($\approx 55\%$), `search` ($\approx 10\%$), `private` ($\approx 10\%$), `write` ($\approx 10\%$), `async` ($\approx 10\%$, 86,400 s deadline with durable carriage), and `service` ($\approx 5\%$, local authority).
 - **Useful local availability:** Reported both as overall $\le 1\text{ s}$ completion (which includes $\approx 5.2\%$ local `service` tasks) and specifically as `public_local_frac`, the fraction of eligible public (`read` + `search`) tasks served locally within TTL.
-- **Loss draws and weather sampling.** An ordered mix of seed, region, transfer type and event identifiers supplies a separate key for each transfer. Matching demand legs share draws across policies. The packet model uses a counter within each transfer. When `weather` is enabled (the `asymmetric` case), link rates fall to one quarter of their nominal values during the second hour of each three-hour cycle, with a minimum of 1 bit/s for active links. Each transfer uses the link rate sampled at transmission start even if serialization crosses an hour boundary. Public responses whose age reaches `ttl_s` before arrival are counted separately in `resources.expired` and treated as unfinished in completion fractions. Version 2 checkpoints include the region and cannot resume older simulations.
-- **Age, wasted transfers, and break-even:** Local hit age (`now + local - born`) is tracked separately from remote response age and strictly verified `< ttl_s` (0 violations). The first hit credits a transfer once. A dependent delta or validation carries forward the uncredited bytes of its base. A full replacement discards that dependency. The fraction of background traffic without a credited hit is $(B_{\mathrm{bg}} - B_{\mathrm{used}}) / B_{\mathrm{bg}}$. Break-even demand multipliers against `direct` and `cache` compare fixed regional-mirror background refresh overhead against demand-fetch savings: $k^*_{\mathrm{total}} = B_{\mathrm{bg}} / (B_{\mathrm{dem,base}} - B_{\mathrm{dem,pol}})$ and $k^*_{\mathrm{steady}} = (B_{\mathrm{bg}} - B_{\mathrm{seed}}) / (B_{\mathrm{dem,base}} - B_{\mathrm{dem,pol}})$. These multipliers are reported only for fixed-overhead regional mirrors (`popular`, `near`, and mirror ablations), not for `predict`, whose per-user speculative prefetch traffic scales linearly with demand.
+- **Loss and weather.** The seed, region, transfer type and event identifiers determine the loss draw. Matching demand legs share draws across policies. The packet model also counts packets within a transfer. In `asymmetric`, the link runs at one quarter of its usual rate during the second hour of each three-hour cycle, with a minimum of 1 bit/s. The rate at transmission start applies to the whole transfer.
+- **Freshness.** A public response that reaches `ttl_s` before or at arrival counts as expired and unfinished. For a local hit the simulator checks age at delivery, including local processing time.
+- **Traffic and energy.** The first hit credits a background transfer once. A dependent update inherits unused credit only from a base that is still fresh when the update arrives. The unused fraction is background bytes without a credited hit divided by total background bytes. Transmission energy equals network bytes times `joules_byte`. The study reports local computation in seconds and tracks cache and queue peaks separately.
+- **Break-even demand.** Divide background bytes by the demand bytes saved relative to `direct` or `cache`. For steady state, subtract seeding bytes from the numerator first. This estimate assumes fixed refresh traffic and constant savings per request. The study omits it for `predict` because requests themselves trigger prefetches.
 - **Pairwise intervals and regional fairness:** Paired comparisons across seeds 101–110 use seed-paired differences ($n=10$, averaging Mars and Station per seed) with two-sided 95% Student-$t$ intervals ($t_{0.975,9}=2.2622$). Regional fairness pairs Mars minus Station per seed ($n=10$).
 - **Extrapolation caveat:** The `aggregate` fidelity multiplies each 8-user regional cell by a weight of `125,000,000` (1 billion extrapolated users per region, 2 billion across Mars and Station) over seeds 101–102. Weights extrapolate independent regional cells and do not simulate 2 billion independent interacting clients or shared-link contention. Deviations above 5 percentage points relative to the 10-seed flow benchmark are explicitly flagged in `results/fidelity_errors.csv` and `paper/generated/evaluation.tex`.
+
+## Resuming a run
+
+The [study simulator](../src/study/mod.rs) writes version 3 checkpoints. A resume requires the same format and run inputs, including the region and any external rank weights. Use a fresh directory for older formats. The [verification guide](verification.md#reproduce-or-resume-a-run) shows how to compare a resumed run with the original.
 
 ## Verified Small-Instance Oracle Upper Bound
 

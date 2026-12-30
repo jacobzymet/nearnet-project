@@ -85,18 +85,18 @@ Every `vault` query re-verifies `serve`, `store`, and `reach` ACLs, active publi
 
 ### 2.1 What works offline
 
-1. **Autonomous Local Services:** Regional applications with independent local storage, identity providers, and authority operate at local LAN/compute latency, unaffected by external blackouts until a local dependency expires (Section 3.2).
-2. **Ordinary Browser Private Cache:** Unmodified [RFC 9111] client caches serve warm resources within `max-age` at zero link bytes.
-3. **Authorized Local Archive (`vault` / `carriage`):** Serves Ed25519-verified public bundles for matching `audience` and allowlisted `Vary` headers while `now >= issued_at + clock_uncertainty_s` (and `>= revalidated_at + clock_uncertainty_s` if revalidated) and `now + clock_uncertainty_s < min(grant_expires_at, stored_http_expires_at, freshness_base + effective_max_age_s)` with no applicable revocation. Responses carry explicit provenance (`source: "authorized_archive"`, `publisher_id`, `publisher_key_fp`, `age_s`, `remaining_s`).
-4. **Intra-Cell Federation (`peer` / `carriage`):** Regional multi-hop dissemination and revocation propagation continue across pinned local peers during external link blackouts.
-5. **Pending writes**. The vault records each request as `queued` with its `action_id` and `expected_revision`. If the reply is lost, the client shows `uncertain` until it can check the outcome.
+A reader on Mars can open the same page in two ways during an outage. Firefox can reuse a fresh response from its private cache. The archive can serve a publisher-signed copy even to someone who has never visited the page.
+
+The archive checks the audience, request headers, permissions and any withdrawals it has received. The copy must be valid across the full range of plausible clock times. Even the earliest time must be at or after issue and any revalidation. At the latest time, both the signed grant and HTTP freshness period must still be valid. The response identifies the publisher and reports the copy's age and remaining lifetime. See the [vault rules](authority.md) for the exact checks.
+
+Local applications can keep working while their [dependencies](#32-local-internet-dependencies-and-expiry-hazards) remain available. Peers on the same side of the outage can still exchange records. If Earth committed a write but the reply was lost, the client records the outcome as `uncertain` and keeps the action ID for reconciliation.
 
 ### 2.2 When contact resumes
 
-1. **Interactive Tunnel Activation (`gate`):** Removing `<dir>/down` and enabling routes activates opaque `CONNECT` tunnels for `online_only`, `no-store`, `private`, or cache-miss HTTPS requests, bounded by causal latency (`>= 6 * light_us` cold 3-RTT).
-2. **Archive Refresh and Revalidation (`vault`):** Signed updates advance version watermarks independently for each normalized origin and path. The origin maximum remains available for reporting. HTTP `304 Not Modified` revalidation refreshes `revalidated_at` strictly within the original signed grant (`now < grant_expires_at`; the stored HTTP freshness expiry is capped at `min(new_expires_at, grant_expires_at)` while the signed grant expiry itself never shrinks; exact `ETag` match, no replacement body). Unsigned `200` body replacement is rejected (`unsigned_body_replacement_denied`).
-3. **Priority Revocation Drain (`peer` / `carriage`):** Pending `Withdraw` frames evict oldest pending `Publish` frames in full peer queues (`EvictedOldestForWithdraw`), and `carriage` purges queued bundles matching `revoke_bundle_id` while immediately redacting stored payloads in `vault`.
-4. **Action Reconciliation (`vault`):** `queued` actions move to `in_flight`, resolving to `confirmed`, `conflict`, or `rejected`. Link loss mid-flight transitions to `uncertain` for idempotent reconciliation (`deduplicated: true`) on the next contact.
+- **Live requests.** Once the operator removes `<dir>/down` and enables a route, the gateway can open a new tunnel. In the cold browser test, three round trips cost at least six times the one-way light delay.
+- **Archive updates.** The vault tracks versions separately for each origin and path. A matching HTTP `304` can renew freshness within the original signed grant. An unsigned `200` cannot replace the stored body.
+- **Withdrawals.** A peer can evict older pending publications to make room for a transport withdrawal. A publisher's signed revocation travels inside a publication and can still wait in a full queue. Once applied, it clears the affected content from the vault.
+- **Writes.** The client checks the original action ID with the authority. If the reply cannot establish the outcome, the client keeps showing the write as uncertain.
 
 ---
 

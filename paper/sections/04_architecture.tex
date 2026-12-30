@@ -87,7 +87,7 @@ On each read, the vault checks the publisher, audience, permissions and revocati
 \subsection{Decentralized Federation and Integrated Signed Carriage (\code{peer}, \code{carriage})}
 
 Peers replicate records over TCP during scheduled contacts. Both sides must authenticate with TLS 1.3.
-Custom \code{PinnedClientVerifier} and \code{PinnedServerVerifier} instances match the peer's exact X.509 leaf certificate DER bytes against out-of-band pinned entries in \code{config.json}, requiring zero central CA and zero central registry.
+Custom \code{PinnedClientVerifier} and \code{PinnedServerVerifier} instances match the peer's exact X.509 leaf certificate DER bytes against out-of-band pinned entries in \code{config.json}, so operators can agree on peers without a central certificate authority or registry.
 Frames use a 4-byte big-endian length prefix followed by strict JSON (\code{\#[serde(deny\_unknown\_fields)]}), capped at \code{MAX\_FRAME\_BYTES = 131072} and \code{MAX\_PAYLOAD\_BYTES = 65536} with \code{MAX\_HOPS = 16} and \code{IO\_TIMEOUT\_MS = 5000}.
 The \code{DurableStore} persists items, withdrawal tombstones, seen-item replay tables, per-peer queues, and counters atomically with \code{sync\_all()} and rename.
 When a standalone peer queue reaches \code{max\_queue\_items} (default 64) or \code{max\_queue\_bytes} (default 262,144), new \code{Publish} envelopes are dropped while \code{Withdraw} envelopes evict the oldest pending \code{Publish} entries when space can be recovered. Saturation by withdrawals and loss of contact can still delay delivery.

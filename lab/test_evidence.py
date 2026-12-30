@@ -669,6 +669,20 @@ class PaperAndDocSyncTests(unittest.TestCase):
 
 
 class AnalysisStatsAndLicenseTests(unittest.TestCase):
+    def test_report_renders_without_pillow_imagemath(self) -> None:
+        # GHSA-rr9w-vmjp-9cg9. Start fresh so prior imports cannot mask a dependency.
+        sp.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys; sys.modules['PIL.ImageMath'] = sys.modules['PIL._imagingmath'] = None; "
+                "from analysis.runner import run_check; sys.exit(run_check())",
+            ],
+            cwd=REPO_ROOT / "lab",
+            check=True,
+            timeout=120,
+        )
+
     def test_mix64_and_paired_t_ci_properties(self) -> None:
         from analysis.stats import student_t_crit_95
 
