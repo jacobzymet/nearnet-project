@@ -11,9 +11,11 @@ Run Nearnet on an isolated test host. Its local control ports accept commands wi
 
 ## Plotting dependency
 
-Matplotlib installs Pillow 13.0.0 in the lab environment. [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) describes a crash in Pillow's ImageMath operations. Nearnet plots numerical results and does not accept uploaded images for analysis. The [evidence tests](lab/test_evidence.py) rebuild the figures with ImageMath and its native extension unavailable and compare them with the recorded files.
+Matplotlib requires Pillow. The lab pins the [upstream fix](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08) for [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) by commit and archive SHA-256 in [requirements.txt](requirements.txt). The development version alone does not identify the fix. Rerun [setup](README.md#setup-and-command-reference) to update existing environments.
 
-Keep the lab environment separate from tools that process untrusted images. When a fixed release is available, update the pin and dependency inventory, then regenerate the affected manifests and verify the figures.
+Nearnet plots numerical results and does not accept uploaded images for analysis. The [evidence tests](lab/test_evidence.py) rebuild the figures with ImageMath and its native extension unavailable and compare them with the recorded files.
+
+Keep the lab environment separate from tools that process untrusted images. When a fixed release is available, replace both Pillow requirements with the release pin, update the dependency inventory, regenerate the affected manifests and verify the figures.
 
 ## Reporting a vulnerability
 

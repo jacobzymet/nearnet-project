@@ -4,7 +4,7 @@ If you change how an experiment works, update its fixtures and documentation in 
 
 ## Setup
 
-Install Rust 1.89+ (edition 2024; `rust-toolchain.toml` tracks stable), Python 3.13, Node.js 22 with npm (`.nvmrc`), OpenSSL, NSS `certutil`, and TeX Live or MacTeX with `latexmk` and Latin Modern if you rebuild the paper. Then run:
+Install Rust 1.89+ (edition 2024; `rust-toolchain.toml` tracks stable), Python 3.13, Node.js 22 with npm (`.nvmrc`), OpenSSL, NSS `certutil`, and the [Pillow build dependencies](README.md#setup-and-command-reference). Rebuilding the paper also requires TeX Live or MacTeX with `latexmk` and Latin Modern. Then run:
 
 ```bash
 make setup        # macOS

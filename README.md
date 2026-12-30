@@ -171,12 +171,14 @@ See the [verification guide](docs/verification.md) for expected results and reco
 
 Install **Rust 1.89+** with Cargo (edition 2024 and standard-library file locking), **Python 3.13**, **Node.js 22 with npm**, **OpenSSL**, and **NSS `certutil`**. Building the PDF paper also requires **TeX Live / MacTeX** with `latexmk` and **Latin Modern**.
 
+The [patched Pillow build](SECURITY.md#plotting-dependency) requires a C compiler and JPEG and zlib headers. On macOS, install the Xcode Command Line Tools before running the commands below. On Ubuntu, use Python 3.13 with matching development headers.
+
 Node.js/`npm` is used only inside `dashboard/` (there is no root `package.json`). Set `PLAYWRIGHT_SKIP_BROWSER_GC=1` during Playwright installs so cached browser revisions are not pruned.
 
 **macOS (24 GB Apple M4 Pro - tested reference host):**
 
 ```bash
-brew install nss openssl node
+brew install nss openssl node jpeg-turbo
 uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -r requirements.txt -r requirements-dev.txt
 # or: python3.13 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
 PLAYWRIGHT_SKIP_BROWSER_GC=1 .venv/bin/python -m playwright install firefox
@@ -190,7 +192,7 @@ Install Rust and Node.js separately. For Python, use `uv` with `make setup-linux
 
 ```bash
 sudo apt-get update && sudo apt-get install -y --no-install-recommends \
-  build-essential pkg-config libssl-dev openssl libnss3-tools curl git \
+  build-essential pkg-config libssl-dev openssl libnss3-tools libjpeg-dev zlib1g-dev curl git \
   latexmk texlive-latex-base texlive-latex-recommended texlive-latex-extra \
   texlive-fonts-recommended lmodern texlive-science
 python3.13 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt

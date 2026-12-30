@@ -682,6 +682,25 @@ class PaperAndDocSyncTests(unittest.TestCase):
 
 
 class AnalysisStatsAndLicenseTests(unittest.TestCase):
+    def test_pillow_includes_imagemath_fix(self) -> None:
+        from importlib.metadata import distribution
+
+        from packaging.version import Version
+
+        pillow = distribution("pillow")
+        version = Version(pillow.version)
+        self.assertGreater(version, Version("13.0.0"), "GHSA-rr9w-vmjp-9cg9")
+        # Multiple upstream revisions share the development version. Check the installed origin too.
+        if version == Version("13.1.0.dev0"):
+            source = "https://github.com/python-pillow/Pillow/archive/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08.tar.gz"
+            metadata = json.loads(pillow.read_text("direct_url.json") or "{}")
+            self.assertEqual(metadata.get("url"), source)
+            requirements = (REPO_ROOT / "requirements.txt").read_text(encoding="utf-8")
+            self.assertIn(
+                f"pillow @ {source}#sha256=df52016021bf423b62e56a09d5feb303d3ff429c320df4b2dbe7dff6bff25e05",
+                requirements.splitlines(),
+            )
+
     def test_report_renders_without_pillow_imagemath(self) -> None:
         # GHSA-rr9w-vmjp-9cg9. Start fresh so prior imports cannot mask a dependency.
         sp.run(

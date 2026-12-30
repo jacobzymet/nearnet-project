@@ -6,7 +6,9 @@ kiwisolver==1.5.1
 matplotlib==3.11.2
 numpy==2.5.5
 packaging==26.4
-pillow==13.0.0
+# GHSA-rr9w-vmjp-9cg9. Pin the patched source and its expected version until a fixed release ships.
+pillow @ https://github.com/python-pillow/Pillow/archive/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08.tar.gz#sha256=df52016021bf423b62e56a09d5feb303d3ff429c320df4b2dbe7dff6bff25e05
+pillow==13.1.0.dev0
 playwright==1.58.0
 pyee==13.0.1
 pyparsing==3.3.4

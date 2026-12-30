@@ -134,7 +134,7 @@ All **21 pinned packages** across [`requirements.txt`](requirements.txt) (**15**
 | `kiwisolver` | `1.5.1` | Transitive | `matplotlib==3.11.2` | `BSD-3-Clause (Modified BSD)` | https://github.com/nucleic/kiwi | Lab tool (not redistributed) |
 | `numpy` | `2.5.5` | Transitive | `contourpy==1.4.0`, `matplotlib==3.11.2` | `BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0` | https://numpy.org | Lab tool (not redistributed) |
 | `packaging` | `26.4` | Transitive | `matplotlib==3.11.2` | `Apache-2.0 OR BSD-2-Clause` | https://packaging.pypa.io/ | Lab tool (not redistributed) |
-| `pillow` | `13.0.0` | Transitive | `matplotlib==3.11.2` | `MIT-CMU` | https://pillow.readthedocs.io/en/stable/releasenotes/index.html | Lab tool (not redistributed) |
+| `pillow` | `13.1.0.dev0` | Transitive | `matplotlib==3.11.2` | `MIT-CMU` | [Source at `f1d7ae1`](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08) | Lab tool (not redistributed) |
 | `pyee` | `13.0.1` | Transitive | `playwright==1.58.0` | `MIT` | https://github.com/jfhbrook/pyee | Lab tool (not redistributed) |
 | `pyparsing` | `3.3.4` | Transitive | `matplotlib==3.11.2` | `MIT` | https://pyparsing-docs.readthedocs.io/en/latest/ | Lab tool (not redistributed) |
 | `python-dateutil` | `4.0.0` | Transitive | `matplotlib==3.11.2` | `BSD-3-Clause` | https://github.com/dateutil/dateutil | Lab tool (not redistributed) |
