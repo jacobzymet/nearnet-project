@@ -220,11 +220,11 @@ External ranks & 4096 & 64.1 & 63.6 & 67.0 & 35.5 & 45.2 & 69.9 \\
 
 Using just those two seeds instead of ten changes the estimates. Across both regions, the mean absolute difference is 1.20\,pp at one second and 0.61\,pp at one hour. Of 312 regional comparisons, 3 exceed five percentage points. The largest discrepancy occurred on Station with the \emph{No delta} policy in \emph{Tight cap}. The two-seed estimate differed by +5.93\,pp at one second and +5.03\,pp at one hour.
 
-\paragraph{Browser timing.} With 40\,ms of delay each way, Firefox took 449.7\,ms to open the page over two gateways. The lower bound for three round trips including serialization is 240.4\,ms. Treating all 9 chunks as sequential gives an estimate of 360.4\,ms (Figure~\ref{fig:validation_pilot}c and Table~\ref{tab:profiles_pilot}).
+\paragraph{Browser timing.} With 40\,ms of delay each way, Firefox took 343.1\,ms to open the page over two gateways. The lower bound for three round trips including serialization is 240.4\,ms. Treating all 8 chunks as sequential gives an estimate of 320.4\,ms (Figure~\ref{fig:validation_pilot}c and Table~\ref{tab:profiles_pilot}).
 
-During the outage, Firefox reopened the cached page in 10.58\,ms without sending bytes over the link. It could fetch a fresh value only after reconnection. The hostname mismatch produced \texttt{SSL\_ERROR\_BAD\_CERT\_DOMAIN}.
+During the outage, Firefox reopened the cached page in 2.81\,ms without sending bytes over the link. It could fetch a fresh value only after reconnection. The hostname mismatch produced \texttt{SSL\_ERROR\_BAD\_CERT\_DOMAIN}.
 
-With the full 182-second delay each way, the request never completed. In \code{physical.json}, Firefox reported a network timeout at 30.40\,s. In the separate \code{censored.json} run, Playwright ended observation at \nncensoredWait\,s. The second measurement gives only a lower bound on the browser's waiting time.
+With the full 182-second delay each way, the request never completed. In \code{physical.json}, Firefox reported a network timeout at 30.34\,s. In the separate \code{censored.json} run, Playwright ended observation at \nncensoredWait\,s. The second measurement gives only a lower bound on the browser's waiting time.
 
 \begin{figure*}[t]
 \centering
@@ -246,8 +246,8 @@ Artifact / Trial & Scope / Condition & Wall (s) & CPU (s) & Peak RSS (MB) & Key 
 Flow batch & 10 seeds, 3,120 cells (wt 1) & 4.14 & 0.92 & 3.18 & 0 violations \\
 Packet batch & 2 seeds, 624 cells (wt 1) & 0.24 & 0.21 & 2.93 & max 2.50\,pp err \\
 Aggregate batch & 2 seeds, 624 cells (wt 125M) & 0.21 & 0.18 & 3.03 & 3 pairs $>$5\,pp \\
-Pilot (scaled 40\,ms) & Cold / 3-RTT / chunked / cache & 7.70 & --- & 440.7 & 450/240/360/10.6\,ms \\
-Pilot (physical 182\,s) & Firefox vs 1,092\,s 3-RTT min & 32.59 & --- & 456.5 & Firefox @ 30.4\,s \\
+Pilot (scaled 40\,ms) & Cold / 3-RTT / chunked / cache & 8.40 & --- & 434.6 & 343/240/320/2.8\,ms \\
+Pilot (physical 182\,s) & Firefox vs 1,092\,s 3-RTT min & 32.30 & --- & 453.7 & Firefox @ 30.3\,s \\
 \bottomrule
 \end{tabular}
 \end{table*}

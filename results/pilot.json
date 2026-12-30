@@ -22,7 +22,7 @@
     "src/gate/tests.rs": "fba37ebfe522a91b1d8e7ba9143322b6325ffb4fa75c2c822eceae7f7fb5dd2e",
     "lab/pilot.py": "586820603fbe95bf588653e8c63734fcdef50cde64bf3541acbfb882fd3f155b",
     "lab/record.py": "2d25878626146247cca1b888b94cbfcbee022003d158b0b991a862f7cadd7b0c",
-    "requirements.txt": "de6ce4ccd923478863865211eee45ce44450acf7e3e2a4ea9826279005537c6c",
+    "requirements.txt": "332ef63a628adae89761800817913c11af6c1113c8de4d35cc3496d632471ce8",
     "lab/_shared/__init__.py": "d622b7df7e056db0362e285f12f27a3fcaeb88ef3b01bb5cc8b745e0093c41c1",
     "lab/_shared/archive.py": "517b0c6caa8b7669ccadcaa44c48248c59eb46a6630a550c39ecac6d422b37e6",
     "lab/_shared/browser.py": "1d451fbf840e53226ae5c1a03cad376dac5571b0dcf72203f667ddb953be5a6f",
@@ -35,24 +35,24 @@
     "lab/_shared/tls.py": "f0ed3b02016680f4de026515731a054c445e6fb34e93005527c52ce12996f680",
     "lab/_shared/wire.py": "999dfb80f02bc8fc4eb33e216b68936b5f58fe07808743601501de56fe3b2abd"
   },
-  "utc": "2026-12-29T15:27:44Z",
+  "utc": "2026-12-30T17:12:41Z",
   "units": "SI s, bytes, bit/s, J unless suffixed; RSS bytes",
   "seed": null,
   "data": {
     "light_us": 40000,
     "rate_bps": 100000000,
     "firefox": "146.0.1",
-    "chunks": 9,
-    "serialized_s": 0.360375,
-    "cold_s": 0.4496841251384467,
+    "chunks": 8,
+    "serialized_s": 0.320375,
+    "cold_s": 0.3431039999704808,
     "virtual_s": 0.240375,
     "bytes": 4685,
-    "cache_s": 0.010576833039522171,
+    "cache_s": 0.0028098339680582285,
     "cache_bytes": 0,
     "blocked": true,
-    "reconnect_s": 0.4088751249946654,
+    "reconnect_s": 0.3568805840332061,
     "identity": "Page.goto: SSL_ERROR_BAD_CERT_DOMAIN"
   },
-  "elapsed_s": 7.697920042090118,
-  "max_child_rss": 440713216
+  "elapsed_s": 8.398222333053127,
+  "max_child_rss": 434569216
 }

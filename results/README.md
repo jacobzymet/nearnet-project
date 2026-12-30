@@ -34,7 +34,7 @@ These power the paper tables/figures and the **Task completion** (`Saved`) tab i
 | [`replay.json`](replay.json) | `lab/replay.py` | Virtual peer vs. live local peer checkpoint comparison. |
 | [`failover.json`](failover.json) | `lab/failover.py` | Firefox relay failover and non-retry measurement. |
 | [`pilot.json`](pilot.json) | `lab/record.py pilot` | Scaled loopback browser pilot (40 ms one-way delay). |
-| [`physical.json`](physical.json) | `lab/record.py physical` | <!-- BEGIN physical probe -->Current macOS Apple M4 Pro unscaled 182 s one-way Earth-Mars timeout probe (`NS_ERROR_NET_TIMEOUT` at 30.40 s).<!-- END physical probe --> |
+| [`physical.json`](physical.json) | `lab/record.py physical` | <!-- BEGIN physical probe -->Current macOS Apple M4 Pro unscaled 182 s one-way Earth-Mars timeout probe (`NS_ERROR_NET_TIMEOUT` at 30.34 s).<!-- END physical probe --> |
 
 ## Historical reference
 

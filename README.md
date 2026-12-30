@@ -88,7 +88,7 @@ In the [regional simulation](results/summary.json), a signal takes six minutes t
 **What if copies expire before a reply arrives?** A replica can keep an expired copy to reconstruct a fresh one. It cannot serve the expired copy. With a ten-minute lifetime and a 3,000 J budget, adaptive replication completed 99.61% of tasks within an hour, compared with 99.44% for direct forwarding. Disabling deduplication reduced adaptive completion to 22.44%.
 
 <!-- BEGIN physical probe -->
-**How long did Firefox wait?** With 182 seconds of one-way delay, neither request completed. In [the current macOS Apple M4 Pro run](results/physical.json), Firefox reported a network timeout (`NS_ERROR_NET_TIMEOUT`) after 30.40 seconds. In [the archived run](results/censored.json), Playwright stopped waiting after 75.00 seconds. Neither measurement establishes a universal browser timeout. See the [run history](docs/provenance.md).
+**How long did Firefox wait?** With 182 seconds of one-way delay, neither request completed. In [the current macOS Apple M4 Pro run](results/physical.json), Firefox reported a network timeout (`NS_ERROR_NET_TIMEOUT`) after 30.34 seconds. In [the archived run](results/censored.json), Playwright stopped waiting after 75.00 seconds. Neither measurement establishes a universal browser timeout. See the [run history](docs/provenance.md).
 <!-- END physical probe -->
 
 **Does sharing bandwidth help?** When demand peaked at different times, sharing a link raised completion from 87.0% to 99.4%. During a burst on Mars, the station's completion rate fell from 99.4% to 69.8%. See the [shared-link experiments](docs/trunk.md) and [recorded results](results/trunk.json).
