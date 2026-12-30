@@ -45,7 +45,7 @@ Because `nearnet::arrival_us` computes $t_{\text{tx}} + \lceil 8\,000\,000\,B / 
 
 ### 1.5 Time-Dependent Routing Policies (Same Seeded Workload)
 All four policies execute on the exact same SplitMix64-generated workload (shown with their dashboard UI labels in parentheses):
-1. **`direct` (Direct Live)**: Live-only shortest-arrival routing; requires each hop to be UP at $t_{\text{ready}}$ with remaining contact duration $\ge$ serialization time. Drops immediately during partitions.
+1. **`direct` (Direct Live)**: Live-only shortest-arrival routing; requires each hop to be UP at $t_{\text{ready}}$ with remaining contact duration $\ge$ serialization time. Each phase follows a simple path. A later arrival can use a link that was closed to an earlier arrival. When the earliest CGR route needs a future contact or revisits a previous relay, Direct Live searches alternative paths and prunes those that cannot beat the best delivery found. This search can take exponential time on dense graphs.
 2. **`static_dtn` (Static DTN)**: Fixed topological shortest-hop path (tie-broken by nominal light time) with store-and-forward custody queuing across contact outages.
 3. **`cgr` (Contact Routing / Contact Graph Routing)**: Time-dependent earliest-arrival Dijkstra over the known contact plan and live transmitter queue state `tx_free_us`. On each directed edge, evaluates feasible contacts (stopping once $c.\text{start\_us} \ge \text{best\_arr}$) using the current queue snapshot. Later traffic can change the route before the next hop.
 4. **`cache_cgr` (Cache + Contact Routing)**: Combines CGR with a source-station LRU cache (`cache_bytes`, TTL freshness) for cacheable read requests (local hit completes in $1\,000\,\mu\text{s}$ with 0 link bytes); only the requesting source station reads, populates, or invalidates its cache, and authoritative writes traverse CGR to origin and invalidate stale local entries.
@@ -92,7 +92,7 @@ cd dashboard && npm run typecheck && npm run build && npm test
 ## 3. Reproducibility & Known-Schedule Edit Log
 
 1. **Deterministic Workloads**: Request arrival slots, read/write flags, cacheability, and Zipf-like object keys are generated with a self-contained SplitMix64 PRNG keyed by `scenario.seed`.
-2. **Reproducible Scenario & Known-Schedule Edits**: Every dashboard edit (`add_body`, `add_station`, `add_link`, `update_body_orbit`, `update_station_orbit`, `add_population`, `inject_outage`) is recorded verbatim as an ordered event in `scenario.edits`. In the dashboard, topology and outage edits are explicitly labeled as **known schedule** updates visible to CGR contact planning. Re-running `orbit simulate` on an exported scenario JSON replays `scenario.edits` deterministically via `Scenario::apply_edits_validated()`.
+2. **Reproducible Scenario & Known-Schedule Edits**: Bodies and stations must have distinct IDs because both views look up trajectories by ID. Every dashboard edit (`add_body`, `add_station`, `add_link`, `update_body_orbit`, `update_station_orbit`, `add_population`, `inject_outage`) is recorded verbatim as an ordered event in `scenario.edits`. In the dashboard, topology and outage edits are explicitly labeled as **known schedule** updates visible to CGR contact planning. Re-running `orbit simulate` on an exported scenario JSON replays `scenario.edits` deterministically via `Scenario::apply_edits_validated()`.
 3. **Geometry Validation Provenance**: Re-run NASA JPL Horizons validation via:
    ```bash
    .venv/bin/python lab/validate_horizons.py
@@ -113,6 +113,7 @@ cd dashboard && npm run typecheck && npm run build && npm test
 ### 4.2 Exhaustive Small Routing Verification & 1-Tick Analytic Checks (`orbit verify`)
 - `analytic_single_hop_1tick`: exact match ($0\,\mu\text{s}$ error) against `nearnet::arrival_us`.
 - `analytic_finite_rate_queue_1tick`: back-to-back bundles on an $80\,\text{kbps}$, $1.000000\,\text{s}$ light-time link match analytic arrival times and queue wait to exact $1\,\mu\text{s}$ tick.
+- `exhaustive_small_routing_direct_vs_bruteforce` checks 240 queries with a live contact required at each arrival. The two policies total 480 comparisons.
 - `exhaustive_small_routing_cgr_vs_bruteforce`: 60 randomized multi-contact directed graphs (3–5 nodes, 240 queries, heterogeneous bitrates & light times, pre-existing queue occupancy) verified against exhaustive DFS over all simple paths and contact sequences with **0 mismatches**. (During development, this test caught and led to fixing a non-FIFO earliest-contact assumption when later higher-rate contacts overtake earlier low-rate contacts.)
 
 ---

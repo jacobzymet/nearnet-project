@@ -447,9 +447,22 @@ class AnalysisAndTrunkRowTests(unittest.TestCase):
         self.assertEqual(cell["groups"]["read"]["c60"], 1)
         self.assertEqual(samples.local_ages, [2.0])
         self.assertEqual(samples.remote_ages, [3.0])
-        # Published pooled waits use float32, unlike the per-cell deadline counts.
-        self.assertEqual(samples.by_group["read"], [60.0, 60.0, float("inf")])
+        self.assertEqual(samples.by_group["read"], [60.0, 60.000001, float("inf")])
         self.assertEqual(samples.waits[0].tolist(), samples.by_group["read"])
+
+    def test_pooled_cdf_includes_exact_local_latency(self) -> None:
+        record = {
+            "case": "nominal",
+            "mode": "near",
+            "weight": 1,
+            "task_stream_sha256": "test",
+            "groups": {"read": [(25_000, True, None), (25_001, False, None), (None, False, None)]},
+            "resources": {**dict.fromkeys(RESOURCE_COUNTS, 0), "energy_j": 0.0},
+        }
+        samples = Samples()
+        extract_cell_summary(record, samples)
+        self.assertEqual(samples.waits[0].searchsorted(0.025, side="right"), 1)
+        self.assertEqual(samples.by_group["read"][0], 0.025)
 
     def test_report_uses_measured_rates_and_separates_timeouts_from_censoring(self) -> None:
         summary = json.loads((REPO_ROOT / "results/summary.json").read_text())

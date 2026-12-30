@@ -539,7 +539,7 @@ export const scenarios = [
             "plan",
             "Start with the same workload and link schedule for every policy.",
         ),
-        step("route", "Direct Live needs a complete route right now.", {
+        step("route", "Direct Live needs each link to be open when the message reaches it.", {
             Policy: "Direct Live",
         }),
         step("route", "Static DTN can wait for its fixed next hop.", {

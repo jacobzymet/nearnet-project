@@ -13,7 +13,8 @@ use crate::orbit::schema::{
 };
 use crate::orbit::sim::cache::{CacheKey, ObjectScope, StationCache};
 use crate::orbit::sim::router::{
-    RoutingContext, ScheduledHop, cgr_earliest_arrival, earliest_edge_tx, static_shortest_next_hop,
+    RoutingContext, ScheduledHop, cgr_earliest_arrival, direct_earliest_arrival, earliest_edge_tx,
+    static_shortest_next_hop,
 };
 use crate::orbit::sim::workload::{WorkloadRequest, is_one_way_telemetry};
 use crate::orbit::sim::{LOCAL_CACHE_READ_US, summarize_policy};
@@ -653,16 +654,22 @@ impl<'a> Simulation<'a> {
             tx_free: &self.tx_free,
         };
         match self.policy {
-            "direct" => cgr_earliest_arrival(
-                ctx,
-                hop.cur_idx,
-                hop.target_idx,
-                hop.now_us,
-                hop.bytes,
-                hop.req.deadline_us,
-                true,
-            )
-            .and_then(|(_, hops)| hops.into_iter().next()),
+            "direct" => {
+                let mut visited = vec![false; self.num_nodes];
+                for prior in self.traces[hop.req_idx].hops.iter().rev().take(hop.hop_index) {
+                    visited[self.station_index[&prior.from]] = true;
+                }
+                direct_earliest_arrival(
+                    ctx,
+                    hop.cur_idx,
+                    hop.target_idx,
+                    hop.now_us,
+                    hop.bytes,
+                    hop.req.deadline_us,
+                    visited,
+                )
+                .and_then(|(_, hops)| hops.into_iter().next())
+            }
             "static_dtn" => {
                 static_shortest_next_hop(ctx, &self.edge_nominal_cost, hop.cur_idx, hop.target_idx)
                     .and_then(|e_idx| {
@@ -684,7 +691,6 @@ impl<'a> Simulation<'a> {
                 hop.now_us,
                 hop.bytes,
                 hop.req.deadline_us,
-                false,
             )
             .and_then(|(_, hops)| hops.into_iter().next()),
             _ => None,

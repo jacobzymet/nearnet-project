@@ -9,6 +9,23 @@ fn scenario_root() -> Value {
 }
 
 #[test]
+fn histogram_preserves_local_point_mass_and_observed_remote_bounds() {
+    use super::cache::{LatencyHist, RegionStats};
+    for local in [0, 25_000, 32_000] {
+        let mut stats = RegionStats { hist: LatencyHist::new(local), ..Default::default() };
+        stats.record_local(TaskClass::Service, 60, local);
+        stats.record_remote(TaskClass::Read, 40, 20_000, 40_000);
+        assert_eq!(stats.hist.quantile_us(0.5, 100), Some(local));
+        assert_eq!(stats.hist.quantile_us(1.0, 100), Some(40_000));
+        assert_eq!(stats.hist.quantile_us(0.95, 110), None);
+    }
+    let mut stats = RegionStats { hist: LatencyHist::new(25_000), ..Default::default() };
+    stats.record_remote(TaskClass::Read, 2, 25_001, 49_999);
+    assert_eq!(stats.hist.quantile_us(0.5, 2), Some(25_001));
+    assert_eq!(stats.hist.quantile_us(0.95, 2), Some(49_999));
+}
+
+#[test]
 fn wire_arrival_matches_lib_and_chunks_exact() {
     // Exact match to nearnet::arrival_us for normal sizes
     for (now, bytes, bps, light) in [

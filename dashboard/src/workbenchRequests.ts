@@ -264,7 +264,7 @@ function renderRequestWaterfall(request: RequestTrace | null): void {
     const queueWait = slowest.queue_wait_us;
     const decisionNote =
       policy === "direct"
-        ? "Direct Live forwarded immediately over links that were already open end-to-end."
+        ? "Direct Live used links that were open when the message reached each transmitter."
         : policy === "static_dtn"
           ? "Static DTN held messages in store-and-forward custody along its fixed next hop until each link opened."
           : policy === "cache_cgr" && request.is_write

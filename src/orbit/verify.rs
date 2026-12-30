@@ -8,7 +8,8 @@ use crate::sim_common::US_PER_SEC;
 use crate::orbit::fixtures::two_station_scenario;
 use crate::orbit::schema::{ContactWindow, PopulationSpec};
 use crate::orbit::sim::{
-    Rng64, RoutingContext, cgr_earliest_arrival, earliest_edge_tx, run_simulation,
+    Rng64, RoutingContext, cgr_earliest_arrival, direct_earliest_arrival, earliest_edge_tx,
+    run_simulation,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -33,6 +34,7 @@ struct BruteForceSearch<'a> {
     dst: usize,
     bytes: u64,
     deadline_us: u64,
+    live_only: bool,
     visited: Vec<bool>,
     best: u64,
 }
@@ -56,7 +58,7 @@ impl BruteForceSearch<'_> {
             // Try every individual contact on this edge, including later contacts.
             for (_, c) in &ctx.edge_contacts[e_idx] {
                 let earliest = t_us.max(ctx.tx_free[e_idx]);
-                if c.end_us <= earliest {
+                if c.end_us <= earliest || (self.live_only && c.start_us > t_us) {
                     continue;
                 }
                 let tx_start = earliest.max(c.start_us);
@@ -210,7 +212,7 @@ pub fn run_verification_suite() -> VerificationReport {
     let mut rng = Rng64::new(20261222);
     let mut graphs_tested = 0usize;
     let mut queries_tested = 0usize;
-    let mut mismatches = 0usize;
+    let mut mismatches = [0usize; 2];
 
     for g in 0..60 {
         let num_nodes = 3 + (g % 3); // 3, 4, or 5 nodes
@@ -289,41 +291,53 @@ pub fn run_verification_suite() -> VerificationReport {
             };
             let deadline_us = 2_000_000_000;
 
-            let cgr_ans = cgr_earliest_arrival(ctx, src, dst, start_us, bytes, deadline_us, false)
-                .map(|(arr, _)| arr);
-
-            let mut search = BruteForceSearch {
-                ctx,
-                dst,
-                bytes,
-                deadline_us,
-                visited: vec![false; num_nodes],
-                best: u64::MAX,
-            };
-            search.search(src, start_us);
-            let brute_ans = if search.best == u64::MAX { None } else { Some(search.best) };
-
-            queries_tested += 1;
-            if cgr_ans != brute_ans {
-                mismatches += 1;
+            let answers = [
+                cgr_earliest_arrival(ctx, src, dst, start_us, bytes, deadline_us),
+                direct_earliest_arrival(
+                    ctx,
+                    src,
+                    dst,
+                    start_us,
+                    bytes,
+                    deadline_us,
+                    vec![false; num_nodes],
+                ),
+            ];
+            for (index, answer) in answers.into_iter().enumerate() {
+                let mut search = BruteForceSearch {
+                    ctx,
+                    dst,
+                    bytes,
+                    deadline_us,
+                    live_only: index == 1,
+                    visited: vec![false; num_nodes],
+                    best: u64::MAX,
+                };
+                search.search(src, start_us);
+                let brute_ans = (search.best != u64::MAX).then_some(search.best);
+                if answer.map(|(arrival, _)| arrival) != brute_ans {
+                    mismatches[index] += 1;
+                }
             }
+            queries_tested += 1;
         }
     }
 
-    checks.push(VerificationCheck {
-        name: "exhaustive_small_routing_cgr_vs_bruteforce".to_string(),
-        passed: mismatches == 0,
-        detail: format!(
-            "Tested {} graphs ({} queries, 3-5 nodes, finite queues & multi-contact schedules): {} mismatches",
-            graphs_tested, queries_tested, mismatches
-        ),
-    });
+    for (policy, errors) in ["cgr", "direct"].into_iter().zip(mismatches) {
+        checks.push(VerificationCheck {
+            name: format!("exhaustive_small_routing_{policy}_vs_bruteforce"),
+            passed: errors == 0,
+            detail: format!(
+                "Tested {graphs_tested} graphs ({queries_tested} queries, 3-5 nodes, finite queues & multi-contact schedules): {errors} mismatches"
+            ),
+        });
+    }
 
     let all_passed = checks.iter().all(|c| c.passed);
     VerificationReport {
         passed: all_passed,
         exhaustive_graphs_tested: graphs_tested,
-        exhaustive_queries_tested: queries_tested,
+        exhaustive_queries_tested: queries_tested * mismatches.len(),
         analytic_checks_passed: analytic_passed,
         checks,
     }

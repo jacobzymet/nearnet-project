@@ -8,6 +8,47 @@ use crate::orbit::sim::engine::simulate_policy;
 use crate::orbit::sim::{ALL_POLICIES, generate_workload};
 
 #[test]
+fn direct_live_keeps_later_arrivals_and_does_not_loop_to_wait() {
+    use crate::orbit::fixtures::{direct_link, surface_station};
+    use crate::orbit::schema::OutageSpec;
+    let mut scenario = make_two_station_scenario(1.0, 80_000, false, 30, vec![], vec![]);
+    scenario.stations.push(surface_station("R", "relay", 0.0, 0));
+    scenario.links = vec![
+        direct_link("fast", "A", "R", 80_000, false),
+        direct_link("slow", "A", "R", 16_000, false),
+        direct_link("last", "R", "B", 80_000, false),
+        direct_link("back", "R", "A", 40_000, false),
+    ];
+    scenario.outages.push(OutageSpec {
+        id: "down".into(),
+        link_id: "last".into(),
+        start_s: 0.0,
+        end_s: 4.0,
+        reason: "maintenance".into(),
+    });
+    let simulate = |scenario: &crate::orbit::schema::Scenario, policy: &str, deadline_us| {
+        let ephem = EphemerisModel::new(scenario);
+        let (links, contacts, _) = build_contact_plan(scenario, &ephem).unwrap();
+        let req = WorkloadRequest {
+            req_bytes: 10_000,
+            resp_bytes: 0,
+            cacheable: false,
+            deadline_us,
+            ..make_req(1)
+        };
+        simulate_policy(policy, scenario, &links, &contacts, &[req]).requests.remove(0)
+    };
+    let live = simulate(&scenario, "direct", 7_000_000);
+    assert_eq!(live.completed_us, Some(7_000_000));
+    assert_eq!(live.hops[0].link_id, "slow");
+    assert_eq!(live.total_contact_wait_us, 0);
+    assert_eq!(simulate(&scenario, "direct", 6_999_999).status, RequestStatus::Dropped);
+    scenario.links.retain(|link| link.id != "slow");
+    assert_eq!(simulate(&scenario, "direct", 10_000_000).status, RequestStatus::Dropped);
+    assert_eq!(simulate(&scenario, "cgr", 10_000_000).completed_us, Some(6_000_000));
+}
+
+#[test]
 fn unconfirmed_writes_never_succeed_and_one_way_telemetry_separate() {
     // 1. Bidirectional link: zero-byte-response write must NEVER be delivered,
     //    while one-way telemetry (!is_write, resp_bytes=0) succeeds in 1 hop,

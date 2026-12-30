@@ -42,6 +42,7 @@ pub(crate) fn contact_light_us_at(c: &ContactWindow, t_us: u64) -> u64 {
 pub(crate) struct ScheduledHop {
     pub(crate) edge_idx: usize,
     pub(crate) contact_idx: usize,
+    live_at_ready: bool,
     pub(crate) tx_start_us: u64,
     pub(crate) tx_end_us: u64,
     pub(crate) arrival_us: u64,
@@ -85,6 +86,7 @@ pub(crate) fn earliest_edge_tx(
                 let cand = ScheduledHop {
                     edge_idx,
                     contact_idx: *contact_idx,
+                    live_at_ready: c.start_us <= ready_us,
                     tx_start_us: tx_start,
                     tx_end_us: tx_end,
                     arrival_us: arr,
@@ -105,6 +107,72 @@ pub(crate) fn earliest_edge_tx(
     best
 }
 
+/// A live hop can queue inside its current contact, but cannot wait for a new one.
+/// An earlier arrival cannot dominate a later one when the next link may be down.
+/// Search simple paths, excluding relays already used in this phase of the request.
+pub(crate) fn direct_earliest_arrival(
+    ctx: RoutingContext<'_>,
+    src: usize,
+    dst: usize,
+    start_us: u64,
+    bytes: u64,
+    deadline_us: u64,
+    mut visited: Vec<bool>,
+) -> Option<(u64, Vec<ScheduledHop>)> {
+    // Allowing custody gives a lower bound. Usually that route is already live,
+    // or even the relaxed problem has no path. Both cases avoid enumeration.
+    let (lower, route) = cgr_earliest_arrival(ctx, src, dst, start_us, bytes, deadline_us)?;
+    if route.iter().all(|hop| hop.live_at_ready && !visited[ctx.edge_to[hop.edge_idx]]) {
+        return Some((lower, route));
+    }
+
+    // Each stack frame keeps the next outgoing edge to try. Bound memory by
+    // path length even on dense graphs with many distinct arrival times.
+    let mut stack = vec![(src, start_us, ctx.adj[src].iter())];
+    let mut path = Vec::new();
+    let mut best = None;
+    let mut limit = deadline_us;
+    visited[src] = true;
+    while let Some((u, ready, edges)) = stack.last_mut() {
+        let Some(&edge) = edges.next() else {
+            visited[*u] = false;
+            stack.pop();
+            path.pop();
+            continue;
+        };
+        let v = ctx.edge_to[edge];
+        if visited[v] || *ready >= limit {
+            continue;
+        }
+        let Some(hop) = earliest_edge_tx(
+            edge,
+            &ctx.edge_contacts[edge],
+            *ready,
+            ctx.tx_free[edge],
+            bytes,
+            true,
+        ) else {
+            continue;
+        };
+        if hop.arrival_us > limit {
+            continue;
+        }
+        path.push(hop);
+        if v == dst {
+            best = Some((hop.arrival_us, path.clone()));
+            if hop.arrival_us == lower {
+                break;
+            }
+            limit = hop.arrival_us.saturating_sub(1);
+            path.pop();
+        } else {
+            visited[v] = true;
+            stack.push((v, hop.arrival_us, ctx.adj[v].iter()));
+        }
+    }
+    best
+}
+
 /// Contact Graph Routing (Time-Dependent Earliest-Arrival Dijkstra).
 /// Returns the minimum-arrival-time path from `src` to `dst`, along with its arrival time.
 pub(crate) fn cgr_earliest_arrival(
@@ -114,7 +182,6 @@ pub(crate) fn cgr_earliest_arrival(
     start_us: u64,
     bytes: u64,
     deadline_us: u64,
-    require_immediate_up: bool,
 ) -> Option<(u64, Vec<ScheduledHop>)> {
     if src == dst {
         return Some((start_us, Vec::new()));
@@ -142,7 +209,7 @@ pub(crate) fn cgr_earliest_arrival(
                 t,
                 ctx.tx_free[e_idx],
                 bytes,
-                require_immediate_up,
+                false,
             ) && hop.arrival_us <= deadline_us
                 && hop.arrival_us < best[v]
             {

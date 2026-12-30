@@ -1,7 +1,7 @@
 //! Cohort cache, latency histograms, and per-region accounting for the trunk simulator.
 
 use crate::sim_common::{NUM_CLASSES, TaskClass};
-use crate::trunk::config::{HIST_BINS, HIST_EDGES_US, LANDMARKS_US};
+use crate::trunk::config::{HIST_EDGES_US, LANDMARKS_US};
 
 pub(crate) use crate::sim_common::cache::CopyEntry;
 use crate::sim_common::cache::ReplicaCache;
@@ -9,65 +9,69 @@ use crate::sim_common::cache::ReplicaCache;
 pub(crate) type Cache = ReplicaCache<usize>;
 
 #[derive(Clone, Debug)]
+struct LatencyBin {
+    upper: u64,
+    count: u64,
+    min: u64,
+    max: u64,
+}
+
+#[derive(Clone, Debug)]
 pub(crate) struct LatencyHist {
-    pub(crate) counts: [u64; HIST_BINS],
-    pub(crate) total: u64,
+    bins: Vec<LatencyBin>,
+    total: u64,
 }
 
 impl Default for LatencyHist {
     fn default() -> Self {
-        Self { counts: [0; HIST_BINS], total: 0 }
+        Self::new(0)
     }
 }
 
 impl LatencyHist {
-    pub(crate) fn add_point(&mut self, w: u64, count: u64) {
-        if count == 0 {
-            return;
-        }
-        let idx = HIST_EDGES_US.partition_point(|&e| e < w).min(HIST_BINS - 1);
-        self.counts[idx] += count;
-        self.total += count;
+    pub(crate) fn new(local_us: u64) -> Self {
+        // Isolate the exact local delay even if remote completions share its original bin.
+        let mut edges = HIST_EDGES_US.to_vec();
+        edges.extend([local_us.saturating_sub(1), local_us]);
+        edges.sort_unstable();
+        edges.dedup();
+        let bins = edges
+            .into_iter()
+            .map(|upper| LatencyBin { upper, count: 0, min: u64::MAX, max: 0 })
+            .collect();
+        Self { bins, total: 0 }
     }
 
-    pub(crate) fn add_interval(&mut self, w_first: u64, w_last: u64, count: u64) {
+    fn add_interval(&mut self, first: u64, last: u64, count: u64) {
         if count == 0 {
             return;
         }
-        if count == 1 || w_first >= w_last {
-            self.add_point(w_first, count);
-            return;
-        }
-        let lo_bin = HIST_EDGES_US.partition_point(|&e| e < w_first).min(HIST_BINS - 1);
-        let hi_bin = HIST_EDGES_US.partition_point(|&e| e < w_last).min(HIST_BINS - 1);
-        if lo_bin == hi_bin {
-            self.counts[lo_bin] += count;
-            self.total += count;
-            return;
-        }
-        // Distribute `count` linearly across bins [lo_bin..=hi_bin] with exact conservation.
-        let span = (w_last - w_first) as f64;
-        let mut assigned = 0u64;
-        for b in lo_bin..=hi_bin {
-            let b_lo = if b == 0 { 0 } else { HIST_EDGES_US[b - 1] };
-            let b_hi = HIST_EDGES_US[b];
-            let seg_lo = w_first.max(b_lo);
-            let seg_hi = w_last.min(b_hi);
-            let share = if b == hi_bin {
-                count - assigned
-            } else if seg_hi > seg_lo {
-                (((seg_hi - seg_lo) as f64 / span) * count as f64).round() as u64
+        let start = self.bins.partition_point(|bin| bin.upper < first);
+        // Invert count_within_bound to locate the first and last actual samples per bin.
+        let at = |index: u64| {
+            if count == 1 || last <= first {
+                first
             } else {
-                0
-            };
-            let take = share.min(count - assigned);
-            self.counts[b] += take;
-            assigned += take;
+                first
+                    + (u128::from(last - first) * u128::from(index)).div_ceil(u128::from(count - 1))
+                        as u64
+            }
+        };
+        let mut assigned = 0;
+        for bin in &mut self.bins[start..] {
+            let cumulative = count_within_bound(first, last, count, bin.upper);
+            if cumulative > assigned {
+                bin.count += cumulative - assigned;
+                bin.min = bin.min.min(at(assigned));
+                bin.max = bin.max.max(at(cumulative - 1));
+                assigned = cumulative;
+            }
+            if assigned == count {
+                break;
+            }
         }
-        if assigned < count {
-            self.counts[hi_bin] += count - assigned;
-        }
-        self.total += count;
+        debug_assert_eq!(assigned, count);
+        self.total += assigned;
     }
 
     pub(crate) fn quantile_us(&self, q: f64, denom_total: u64) -> Option<u64> {
@@ -76,24 +80,20 @@ impl LatencyHist {
         }
         let target = ((q * denom_total as f64).ceil() as u64).max(1);
         if target > self.total {
-            return None; // > completion fraction => +infinity
+            return None; // Rank falls among incomplete tasks.
         }
-        let mut cum = 0u64;
-        for b in 0..HIST_BINS {
-            let c = self.counts[b];
-            if cum + c >= target {
-                let lo = if b == 0 { 0 } else { HIST_EDGES_US[b - 1] };
-                let hi = HIST_EDGES_US[b];
-                if c == 0 || lo == hi {
-                    return Some(hi);
+        let mut cum = 0;
+        for bin in &self.bins {
+            if cum + bin.count >= target {
+                if bin.min == bin.max {
+                    return Some(bin.min);
                 }
-                let within = target - cum;
-                let frac = within as f64 / c as f64;
-                return Some(lo + ((hi - lo) as f64 * frac).round() as u64);
+                let fraction = (target - cum - 1) as f64 / (bin.count - 1) as f64;
+                return Some(bin.min + ((bin.max - bin.min) as f64 * fraction).round() as u64);
             }
-            cum += c;
+            cum += bin.count;
         }
-        Some(HIST_EDGES_US[HIST_BINS - 1])
+        None
     }
 }
 
@@ -136,7 +136,7 @@ impl RegionStats {
                 self.within_landmarks[i] += count;
             }
         }
-        self.hist.add_point(local_us, count);
+        self.hist.add_interval(local_us, local_us, count);
     }
 
     pub(crate) fn record_remote(

@@ -349,6 +349,16 @@ export function parseScenario(raw: unknown): Scenario {
   if (!isScenario(normalized)) {
     throw new Error("Scenario response is missing required fields or has invalid types");
   }
+  // Bodies and stations share a single trajectory map in both renderers.
+  const bodyIds = new Set(normalized.bodies.map(body => body.id));
+  const stationIds = new Set(normalized.stations.map(station => station.id));
+  for (const edit of normalized.edits) {
+    if (edit.op === "add_body") bodyIds.add(edit.body.id);
+    if (edit.op === "add_station") stationIds.add(edit.station.id);
+  }
+  for (const id of stationIds) {
+    if (bodyIds.has(id)) throw new Error(`Station ID '${id}' is already used by a body`);
+  }
   return normalized;
 }
 

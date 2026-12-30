@@ -62,6 +62,7 @@ export async function loadVerification(): Promise<void> {
     const names: Record<string, string> = {
       analytic_single_hop_1tick: "Single hop timing",
       analytic_finite_rate_queue_1tick: "Finite-rate queue timing",
+      exhaustive_small_routing_direct_vs_bruteforce: "Direct Live vs. exhaustive search",
       exhaustive_small_routing_cgr_vs_bruteforce: "Contact Routing vs. exhaustive search",
     };
     const items = report.checks

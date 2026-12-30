@@ -98,7 +98,7 @@
               <option value="cache_cgr" title="Check the local cache before finding a scheduled route">Cache + Contact Routing</option>
               <option value="cgr" title="Find the earliest arrival across scheduled contacts without using the cache">Contact Routing</option>
               <option value="static_dtn" title="Wait for a fixed next hop when a link closes">Static DTN</option>
-              <option value="direct" title="Immediate forwarding only; drops requests during outages or when no end-to-end path is up">Direct Live</option>
+              <option value="direct" title="Each link must be open when the message reaches its transmitter">Direct Live</option>
             </select>
           </div>
 
@@ -121,7 +121,7 @@
             <p>Open <strong>Request timelines</strong> and select a request. Choose another policy beside its result to see how the same request travels. If the outcome changes, the status filter may reset to show all requests.</p>
             <p>Contact Routing (Contact Graph Routing, CGR) uses the contact schedule to find the route that arrives first.</p>
             <p>In delay-tolerant networking (DTN), a node can hold a message until the next link opens.</p>
-            <p>Cache + Contact Routing checks the local cache first. Static DTN waits for a fixed next hop. Direct Live uses only links that are open now.</p>
+            <p>Cache + Contact Routing checks the local cache first. Static DTN waits for a fixed next hop. Direct Live requires each link to be open when the message reaches it.</p>
             <p>The policy table shows delivered share, completion within 60 s and 1 h, cache hits, median latency, link traffic, and peak transmitter backlog. Select a row to update the charts.</p>
             <p><strong>What is live vs. saved?</strong> The orbital map, policy comparison, request timelines, and event stream run live in the local simulator when you change scenarios or edit schedules. <em>Saved</em> tabs display checked-in experiment results from <code>results/</code>. The Firefox browser demo runs separately via <code>make demo</code>.</p>
             <p>In the 2D view, tab to a body or station and press Enter for coordinates. Blue bars are known contacts and orange bars are known outages.</p>

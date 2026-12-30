@@ -65,6 +65,15 @@ test("parseScenario validates structure and defaults missing edits/outages", () 
   );
 });
 
+test("body and station IDs cannot collide in an imported scenario or edit", () => {
+  const body = { id: "earth", name: "Earth", radius_km: 6371 };
+  const station = { id: "earth", name: "Ground", kind: "surface", body: "earth", lat_deg: 0, lon_deg: 0 };
+  const base = { ...validScenario, bodies: [body] };
+  assert.throws(() => parseScenario({ ...base, stations: [station] }), /already used by a body/);
+  const edit = { id: "add", op: "add_station", station };
+  assert.throws(() => parseScenario({ ...base, edits: [edit] }), /already used by a body/);
+});
+
 test("parseScenarioList and parseVerificationReport validate API boundaries", () => {
   const list = parseScenarioList({
     scenarios: [

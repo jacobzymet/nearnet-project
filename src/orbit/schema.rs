@@ -421,6 +421,9 @@ impl Scenario {
             if st.id.trim().is_empty() {
                 return Err(format!("stations[{idx}].id must be non-empty"));
             }
+            if body_map.contains_key(st.id.as_str()) {
+                return Err(format!("station id '{}' is already used by a body", st.id));
+            }
             if !station_ids.insert(st.id.as_str()) {
                 return Err(format!("stations: duplicate station id '{}'", st.id));
             }

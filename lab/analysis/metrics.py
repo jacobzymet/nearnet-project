@@ -110,12 +110,12 @@ def extract_cell_summary(rec: dict[str, Any], samples: Samples | None = None) ->
             "local": local,
         }
         if samples is not None and detail:
-            samples.by_group[group].extend(group_waits.astype(np.float32).tolist())
+            samples.by_group[group].extend(group_waits.tolist())
 
-    # Preserve the recorded float32 pooling convention and float64 cell metrics.
+    # Keep microsecond differences at inclusive CDF and deadline boundaries.
     w_arr = np.asarray(waits, dtype=np.float64)
     if samples is not None:
-        samples.waits.append(w_arr.astype(np.float32))
+        samples.waits.append(w_arr)
     res = rec["resources"]
     return {
         "task_stream_sha256": rec["task_stream_sha256"],
@@ -182,7 +182,7 @@ def _aggregate_case_policy(
         for mode in POLICY_ORDER:
             cells = [flow_cells[(case, s, reg, mode)] for s in seeds for reg in regions]
             samples = pools[case, mode]
-            all_w = np.sort(np.concatenate(samples.waits).astype(np.float64))
+            all_w = np.sort(np.concatenate(samples.waits))
             fin_w = all_w[np.isfinite(all_w)]
 
             if case in cdf_curves and mode in CORE_POLICIES + ["no_adapt", "no_refresh"]:

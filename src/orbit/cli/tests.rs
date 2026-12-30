@@ -46,7 +46,27 @@ fn occlusion_segment_sphere() {
 fn verification_suite_passes() {
     let report = run_verification_suite();
     assert!(report.passed, "Verification suite failed: {:?}", report.checks);
-    assert!(report.exhaustive_queries_tested >= 100);
+    assert_eq!(report.exhaustive_queries_tested, 480);
+    assert!(
+        report.checks.iter().any(|c| c.name == "exhaustive_small_routing_direct_vs_bruteforce")
+    );
+}
+
+#[test]
+fn body_and_station_ids_must_be_distinct_after_edits() {
+    let mut base =
+        crate::orbit::fixtures::two_station_scenario(1.0, 80000, true, 30, vec![], vec![]);
+    let station = crate::orbit::fixtures::surface_station("origin", "relay", 0.0, 0);
+    base.edits.push(ScenarioEdit {
+        id: "add".into(),
+        recorded_at_iso: String::new(),
+        note: None,
+        action: EditAction::AddStation { station: station.clone() },
+    });
+    assert!(base.apply_edits_validated().unwrap_err().contains("already used by a body"));
+    base.edits.clear();
+    base.stations.push(station);
+    assert!(base.validate().unwrap_err().contains("already used by a body"));
 }
 
 #[test]

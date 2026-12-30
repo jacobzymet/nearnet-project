@@ -216,7 +216,7 @@ The [resource table](docs/verification.md#measured-resource-footprint-recorded-h
 | Run repository lint checks | `make lint` |
 | Full 23-stage clean reproduction (mutates timed manifests) | `bash scripts/verify.sh --full` |
 | Rust unit & property tests and locked builds | `cargo test --locked && cargo build --locked --bins && cargo build --locked --release --bins` |
-| Orbital CGR & analytic verifier (240 queries) | `./target/debug/orbit verify` |
+| Orbital timing, CGR and Direct Live verifier (480 policy comparisons) | `./target/debug/orbit verify` |
 | Scheduled carriage (3-node mTLS + vault) | `.venv/bin/python lab/carriage.py --no-write` (use `make carriage` to record) |
 | Wire & crypto interoperability vectors | `.venv/bin/python lab/vectors.py --verify` |
 | Multi-process mTLS federation | `.venv/bin/python lab/federation.py --no-write` (use `make federation` to record) |

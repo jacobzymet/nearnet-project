@@ -63,7 +63,7 @@ build: build-debug build-release dashboard-build ## Build all Rust binaries and 
 test-rust: ## Run all Rust unit and property tests
 	$(CARGO) test --locked
 
-orbit-verify: build-debug ## Run orbital analytic and exhaustive CGR routing verifier (240 queries)
+orbit-verify: build-debug ## Run orbital timing and routing verifier (480 policy comparisons)
 	./target/debug/orbit verify
 
 .PHONY: check-recording

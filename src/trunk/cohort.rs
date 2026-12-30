@@ -4,7 +4,7 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
 use crate::sim_common::{NUM_OBJECTS, SEED_SALT_GOLDEN, TaskClass, US_PER_SEC, mix_u64, u01};
-use crate::trunk::cache::{Cache, RegionStats};
+use crate::trunk::cache::{Cache, LatencyHist, RegionStats};
 use crate::trunk::channel::{Net, NetBudget};
 use crate::trunk::config::{
     CaseConfig, Engine, TrunkMode, apportion, object_weights, partition_u64,
@@ -201,6 +201,7 @@ impl Sim {
         }
 
         let obj_weights = object_weights(&c)?;
+        let hist = LatencyHist::new(c.local_ms * 1000);
         let mut sim = Self {
             c,
             seed,
@@ -211,7 +212,9 @@ impl Sim {
             nets,
             caches: (0..num_regions).map(|_| Cache::default()).collect(),
             scores: vec![[0u64; NUM_OBJECTS]; num_regions],
-            stats: (0..num_regions).map(|_| RegionStats::default()).collect(),
+            stats: (0..num_regions)
+                .map(|_| RegionStats { hist: hist.clone(), ..Default::default() })
+                .collect(),
             events: BinaryHeap::new(),
             slot_totals,
             obj_weights,

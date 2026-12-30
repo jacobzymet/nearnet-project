@@ -18,7 +18,8 @@ use crate::orbit::sim::engine::simulate_policy;
 use crate::sim_common::{SPLITMIX_GAMMA, US_PER_SEC, next_splitmix64, u01};
 
 pub(crate) use router::{
-    RoutingContext, cgr_earliest_arrival, contact_light_us_at, earliest_edge_tx,
+    RoutingContext, cgr_earliest_arrival, contact_light_us_at, direct_earliest_arrival,
+    earliest_edge_tx,
 };
 pub(crate) use workload::generate_workload;
 
