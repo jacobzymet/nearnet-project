@@ -105,7 +105,14 @@ These experiments use scheduled tasks and synthetic traffic. The [technical repo
 
 **Run the demos on an isolated test host.** The peer and carriage control ports accept commands from any local process. Keep them bound to loopback. See the [security policy](SECURITY.md).
 
-Install the [prerequisites](#setup-and-command-reference), then run setup once. It builds the Rust binaries, creates a Python environment, and installs Firefox and the dashboard dependencies.
+Install the [prerequisites](#setup-and-command-reference), then clone the repository with Git. `make check` needs the `.git` directory, which GitHub omits from ZIP downloads.
+
+```bash
+git clone https://github.com/jacobzymet/nearnet-project.git
+cd nearnet-project
+```
+
+Run setup once to build the Rust binaries, create a Python environment, and install Firefox and the dashboard dependencies.
 
 ```bash
 make setup            # use make setup-linux on Ubuntu 24.04
